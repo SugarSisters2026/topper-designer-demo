@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cake Topper Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;700;900&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Righteous&family=Pacifico&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   BAKERY SETTINGS
+   ---------------------------------------------------------------------
+   Everything that changes from one bakery to another lives here.
+   To add a bakery: copy the "mannings" block, give it a new id, change
+   the values. Its link is then:  topper-designer.html?bakery=<id>
+   Add &embed=1 to hide the header (for showing inside the bakery's site).
+   ===================================================================== */
+var DEFAULT_BAKERY = 'mannings';
+var BAKERIES = {
+  mannings: {
+    name: "Manning's Bakery",
+    tagline: 'A Local Tradition Since 1945',
+    logoUrl: '',                       // optional: link to the bakery's logo image
+    website: '',                       // optional: "Back to site" link
+    colors: { primary:'#7a3b1d', accent:'#c9922a', background:'#fbf6ee', surface:'#ffffff', text:'#3d1f0a', muted:'#8a6f5a' },
+    fonts:  { heading:"'Playfair Display',serif", body:"'Lato',sans-serif" },
+    address: '40 Thomas Street, Dublin 8',
+    phone: '01 454 2114',
+    shops: ['Thomas Street, Dublin 8', 'Blanchardstown', 'Tallaght'],   // demo checkout: where to collect
+    hours: 'Mon–Sat 8am–6pm',
+    // How "Add to basket" connects to the bakery's own online shop.
+    //  mode 'demo' : basket lives on this page only (nothing is sent anywhere)
+    //  mode 'shop' : each item (details + print file + preview) is posted to addUrl on the bakery's
+    //                shop (e.g. a small WooCommerce plugin), then "Checkout" opens cartUrl
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€',
+    leadTimeDays: 1,                   // earliest pickup = today + this many days
+    sheet: 'A4',                       // edible sheet size the bakery prints on: 'A4' or 'A3'
+    edgeMarginIn: 0.5,                 // topper is this much smaller than the cake (inches)
+    largeCakes: 'centre',              // cakes too big for one sheet: 'centre' = one smaller topper in the middle,
+                                       // 'pieces' = full-size topper printed in pieces across several sheets
+    maxTopperIn: 7.5,                  // with 'centre': biggest topper on one sheet (short side, inches)
+    cutGuides: true,                   // faint outline on the print to help cutting
+    products: {
+      round:  [6, 7, 8, 9, 10, 12, 14, 16, 18],
+      square: [6, 8, 10, 12, 14, 16, 18],
+      rect:   [[10, 8], [12, 8], [14, 10], [16, 12], [18, 12]],
+      cupcake:{ diameterIn: 2, quantities: [6, 12, 24] },
+      cookie: { diameterIn: 3, quantities: [6, 12, 24] }
+    },
+    // Demo prices. Cakes: by size in inches ("12x8" for rectangles). Cupcakes/cookies: by quantity.
+    // Anything not listed falls back to perSheet x number of sheets.
+    prices: {
+      round:   { 6:6.50, 7:6.50, 8:7.50, 9:7.50, 10:8.50, 12:8.50, 14:9.50, 16:9.50, 18:9.50 },
+      square:  { 6:6.50, 8:7.50, 10:8.50, 12:8.50, 14:9.50, 16:9.50, 18:9.50 },
+      rect:    { '10x8':8.50, '12x8':9.50, '14x10':9.50, '16x12':10.50, '18x12':10.50 },
+      cupcake: { 6:6.00, 12:9.00, 24:16.00 },
+      cookie:  { 6:6.50, 12:10.00, 24:18.00 },
+      perSheet: 7.50
+    }
+  },
+
+  // A second, made-up bakery to show how rebranding works: ?bakery=demo
+  demo: {
+    name: 'The Little Cake Shop',
+    tagline: 'Baked fresh every morning',
+    logoUrl: '', website: '',
+    colors: { primary:'#c2185b', accent:'#26a69a', background:'#fff5f8', surface:'#ffffff', text:'#3a2330', muted:'#8d6e7c' },
+    fonts:  { heading:"'Pacifico',cursive", body:"'Lato',sans-serif" },
+    address: '1 Example Street', phone: '000 000 0000', hours: 'Tue–Sun 9am–5pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round: [6, 8, 10, 12], square: [8, 10, 12], rect: [[12, 8]],
+      cupcake: { diameterIn: 2, quantities: [12, 24] }, cookie: null
+    },
+    prices: { perSheet: 7.00 }
+  }
+};
+</script>
+<style>
+:root{--pri:#7a3b1d;--acc:#c9922a;--bg:#fbf6ee;--surf:#fff;--tx:#3d1f0a;--mut:#8a6f5a;--hf:serif;--bf:sans-serif;--bd:rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 var(--bf);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--hf);margin:0}
+.hdr{background:var(--pri);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr .brand{display:flex;align-items:center;gap:12px}
+.hdr .brand img{height:44px;width:auto}
+.hdr .bname{font-family:var(--hf);font-size:24px;line-height:1.1}
+.hdr .btag{font-size:12px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.hdr a{color:#fff;font-size:13px;opacity:.9}
+body.embed .hdr{display:none}
+.steps{display:flex;justify-content:center;gap:6px;padding:12px;background:var(--surf);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);padding:4px 10px;border-radius:20px;border:0;background:none}
+.st b{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:var(--bd);color:var(--tx);font-size:12px}
+.st.a{color:var(--pri)}.st.a b{background:var(--pri);color:#fff}
+.st.d b{background:var(--acc);color:#fff}
+.st:disabled{cursor:default;opacity:.45}
+.wrap{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:20px;max-width:1150px;margin:0 auto;padding:20px}
+.side{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.pv{position:sticky;top:12px;align-self:start;background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:16px;text-align:center}
+.pv canvas{display:block;margin:0 auto;touch-action:none;max-width:100%}
+.pvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.pvh b{color:var(--tx);font-family:var(--hf);font-size:17px}
+.pvnote{font-size:12px;color:var(--mut);margin-top:8px}
+.pnl{display:none}.pnl.a{display:block}
+.lbl{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 0 8px}
+.lbl:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.opt{border:2px solid var(--bd);background:var(--surf);border-radius:10px;padding:10px 6px;text-align:center;font-weight:700;font-size:13px;color:var(--tx)}
+.opt svg{display:block;margin:0 auto 6px}
+.opt.s{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--surf))}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--bd);background:var(--surf);border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;color:var(--tx)}
+.chip.s{border-color:var(--pri);background:var(--pri);color:#fff}
+.info{background:color-mix(in srgb,var(--acc) 12%,var(--surf));border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:10px;padding:8px 12px;font-size:12px;margin-top:8px}
+.nav{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;border:0;border-radius:10px;padding:12px 16px;font-weight:900;font-size:15px;background:var(--pri);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--surf);color:var(--tx);border:2px solid var(--bd);flex:0 0 auto}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px}
+.tab{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:13px;color:var(--mut)}
+.tab.a{background:var(--surf);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tool{display:none}.tool.a{display:block}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.row label{font-size:13px;min-width:62px;color:var(--mut)}
+.row input[type=range]{flex:1;accent-color:var(--pri)}
+.sm{border:2px solid var(--bd);background:var(--surf);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;color:var(--tx)}
+.upl{display:block;border:2px dashed var(--acc);border-radius:12px;padding:18px;text-align:center;font-weight:700;color:var(--pri);cursor:pointer;margin-top:12px}
+.upl input{display:none}
+.ti{width:100%;border:2px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--tx);background:var(--surf)}
+.ti:focus{outline:none;border-color:var(--pri)}
+.fonts{display:flex;flex-wrap:wrap;gap:6px}
+.fonts .chip{font-size:16px;font-weight:400}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);padding:0}
+.sw button.s{outline:3px solid var(--pri);outline-offset:1px}
+.sw input[type=color]{width:32px;height:32px;border:0;padding:0;background:none}
+.sw .none{font-size:11px;font-weight:900;color:var(--mut);background:var(--surf);width:auto;border-radius:14px;padding:0 8px}
+.phr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.phr button{border:1px solid var(--bd);background:var(--bg);border-radius:14px;padding:4px 10px;font-size:12px;color:var(--tx)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.sbox{border:1px solid var(--bd);border-radius:10px;padding:4px 12px}
+.sr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.sr:last-child{border-bottom:0}
+.sr span:first-child{color:var(--mut)}
+.sr span:last-child{text-align:right;font-weight:700}
+.sr.tot span{font-size:17px;color:var(--pri);font-weight:900}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.fld input,.fld textarea{width:100%;border:2px solid var(--bd);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;color:var(--tx);background:var(--surf)}
+.fld textarea{min-height:64px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--pri)}
+.fld.err input{border-color:#c0392b}
+.chk{display:flex;gap:8px;font-size:13px;align-items:flex-start}
+.err-msg{color:#c0392b;font-size:13px;margin-top:8px;display:none}
+.done{text-align:center}
+.done .big{font-size:46px}
+.ref{font-family:monospace;font-size:18px;font-weight:700;background:var(--bg);display:inline-block;padding:6px 14px;border-radius:8px;margin:8px 0}
+.demo-note{background:#eef5ff;color:#1d4b8f;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0;text-align:left}
+.collect{font-size:13px;line-height:1.6;text-align:left}
+.collect strong{font-family:var(--hf);color:var(--pri);font-size:15px}
+.bskBtn{background:#fff;color:var(--pri);border:0;border-radius:20px;padding:8px 14px;font-weight:900;font-size:14px}
+.embed-bsk{display:none;justify-content:flex-end;max-width:1150px;margin:0 auto;padding:10px 20px 0}
+body.embed .embed-bsk{display:flex}
+body.embed .embed-bsk .bskBtn{background:var(--pri);color:#fff}
+.bitem{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.bitem img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
+.bitem .bi{flex:1;font-size:13px;color:var(--mut)}
+.bitem .bi b{display:block;color:var(--tx);font-size:15px}
+.bitem .bp{font-weight:900;color:var(--pri);white-space:nowrap}
+.bitem .lnk{background:none;border:0;padding:0;color:var(--pri);font-weight:700;font-size:13px;text-decoration:underline;margin-right:12px}
+.bempty{text-align:center;color:var(--mut);padding:24px 0}
+.fld select{width:100%;border:2px solid var(--bd);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;color:var(--tx);background:var(--surf)}
+.okbox{text-align:center;padding:8px 0 4px}.okbox .tick{width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;line-height:56px;margin:0 auto 10px}
+.okbox h2{margin:0 0 6px}.okbox p{color:var(--mut);margin:0 0 6px}
+.bvHead{background:var(--tx);color:var(--surf);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.bvHead b{display:block;font-size:17px}.bvHead span{font-size:13px;opacity:.85}
+.bvTabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.bvTabs button{border:2px solid var(--bd);background:var(--surf);color:var(--tx);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.bvTabs button.a{background:var(--pri);border-color:var(--pri);color:#fff}
+.bvOrd{border:1px solid var(--bd);border-radius:12px;background:var(--surf);padding:12px;margin-bottom:12px;text-align:left}
+.bvOrd .oh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:6px}
+.bvOrd .oh b{color:var(--tx);font-size:16px}
+.bvIt{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.bvIt>img{width:84px;height:84px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
+.bvIt .bi{flex:1;min-width:160px;font-size:13px;color:var(--mut)}.bvIt .bi b{color:var(--tx)}
+.bvBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;width:100%}
+.bvBtns button{border:2px solid var(--pri);background:var(--surf);color:var(--pri);border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.bvBtns button.pri{background:var(--pri);color:#fff}
+.bvBtns button.done{border-color:#2e7d32;background:#2e7d32;color:#fff}
+.bvView{width:100%;margin-top:8px}.bvView img{display:block;width:100%;max-width:520px;border:1px solid var(--bd);border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+.bvLink{background:none;border:0;color:var(--surf);text-decoration:underline;font:inherit;font-size:13px;font-weight:700;padding:0}
+.hdr .bvLink{color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.toast{background:color-mix(in srgb,var(--acc) 18%,var(--surf));border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+body.on-basket .pv{display:none}
+body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:center}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.8);display:none;align-items:center;justify-content:center;z-index:50;font-weight:700;font-size:17px;color:var(--pri)}
+.busy.show{display:flex}
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr;padding:10px;gap:10px}
+  .pv{position:relative;top:0;order:-1;padding:10px}
+  /* phones: on the first step show the choices first; the preview appears once a size is picked */
+  body.on-cake .pv{order:1}
+  body.on-cake.no-size .pv{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="brand"><img id="logo" alt="" hidden><div><div class="bname" id="bName"></div><div class="btag" id="bTag"></div></div></div>
+  <div style="display:flex;align-items:center;gap:14px"><a id="siteLink" href="#" hidden>← Back to website</a><button class="bvLink" id="bvOpen" hidden>Bakery view</button>
+  <button class="bskBtn" id="bskBtn">🧺 Basket (<span id="bskCount">0</span>)</button></div>
+</header>
+
+<nav class="steps" id="steps">
+  <button class="st a" data-step="0"><b>1</b>Your cake</button>
+  <button class="st" data-step="1" disabled><b>2</b>Design</button>
+  <button class="st" data-step="2" disabled><b>3</b>Review</button>
+  <button class="st" data-step="3"><b>4</b>Basket</button>
+</nav>
+
+<div class="embed-bsk"><button class="bskBtn" id="bskBtn2">🧺 Basket (<span id="bskCount2">0</span>)</button></div>
+<div class="wrap">
+<section class="side">
+
+  <!-- STEP 1: CAKE -->
+  <div class="pnl a" id="pn0">
+    <h2 style="font-size:22px">Design your own cake topper</h2>
+    <p style="margin:4px 0 0;color:var(--mut);font-size:14px">Printed on edible paper in store, sized to fit your cake.</p>
+    <div class="lbl">What are you decorating?</div>
+    <div class="grid" id="typeGrid"></div>
+    <div id="sizeWrap" hidden>
+      <div class="lbl" id="sizeLbl">Cake size</div>
+      <div class="sizes" id="sizeChips"></div>
+    </div>
+    <div class="info" id="cakeInfo" hidden></div>
+    <div class="nav"><button class="btn" id="toDesign" disabled>Start designing →</button></div>
+  </div>
+
+  <!-- STEP 2: DESIGN -->
+  <div class="pnl" id="pn1">
+    <div class="tabs" id="layerTabs">
+      <button class="tab a" data-layer="photo">📷 Photo</button>
+      <button class="tab" data-layer="t0">Top text</button>
+      <button class="tab" data-layer="t1">Bottom text</button>
+      <button class="tab" data-layer="bg">Colour</button>
+    </div>
+
+    <div class="tool a" id="tool-photo">
+      <label class="upl" id="uplLbl">📁 Tap to add a photo<input type="file" accept="image/*" id="fileIn"></label>
+      <div id="photoCtl" hidden>
+        <div class="row"><label>Zoom</label><input type="range" id="zoomIn" min="50" max="400" value="100"></div>
+        <div class="row"><label>Rotate</label>
+          <button class="sm" data-rot="-90">↺ 90°</button><button class="sm" data-rot="-5">−5°</button>
+          <button class="sm" data-rot="5">+5°</button><button class="sm" data-rot="90">↻ 90°</button></div>
+        <div class="row"><button class="sm" id="fitBtn">Centre &amp; fit</button><button class="sm" id="rmPhoto">🗑 Remove photo</button></div>
+        <div class="hint">Drag the photo on the preview to move it. Scroll or use the slider to zoom.</div>
+        <div class="warn" id="resWarn" hidden></div>
+      </div>
+    </div>
+
+    <div class="tool" id="tool-text">
+      <div class="lbl" id="txtLbl">Top text</div>
+      <input class="ti" id="txtIn" maxlength="60" placeholder="Type your message" autocomplete="off">
+      <div class="phr" id="phrases"></div>
+      <div class="lbl">Font</div>
+      <div class="fonts" id="fontChips"></div>
+      <div class="row"><label>Size</label><input type="range" id="tSize" min="3" max="30" value="12"></div>
+      <div class="row"><label>Style</label>
+        <button class="chip" id="curveOff">Straight</button><button class="chip" id="curveOn">Curved</button></div>
+      <div class="lbl">Colour</div><div class="sw" id="tCol"></div>
+      <div class="lbl">Outline</div><div class="sw" id="tOut"></div>
+      <div class="hint">Drag the text on the preview to move it.</div>
+    </div>
+
+    <div class="tool" id="tool-bg">
+      <div class="lbl">Background colour</div>
+      <div class="sw" id="bgCol"></div>
+      <div class="hint">Shows wherever the photo doesn't cover the topper.</div>
+    </div>
+
+    <div class="nav"><button class="btn sec" data-go="0">← Cake</button><button class="btn" data-go="2">Review &amp; order →</button></div>
+  </div>
+
+  <!-- STEP 3: REVIEW -->
+  <div class="pnl" id="pn2">
+    <div class="lbl">Your topper</div>
+    <div class="sbox" id="summary"></div>
+    <div class="fld" style="margin-top:14px"><label for="cNotes">Note for the bakery (optional)</label><textarea id="cNotes" placeholder="e.g. it's going on a chocolate cake"></textarea></div>
+    <label class="chk"><input type="checkbox" id="cRights"> <span>I own or have permission to use the photos in my design.</span></label>
+    <div class="err-msg" id="orderErr"></div>
+    <div class="nav"><button class="btn sec" data-go="1">← Design</button><button class="btn" id="addBtn">🧺 Add to basket</button></div>
+  </div>
+
+  <!-- STEP 4: BASKET -->
+  <div class="pnl" id="pn3">
+    <div class="toast" id="addedMsg" hidden>✓ Added to your basket</div>
+    <h2 style="font-size:22px">Your basket</h2>
+    <div id="bskList"></div>
+    <div class="sbox" id="bskTotal" style="margin-top:12px" hidden></div>
+    <div class="demo-note" id="ckNote" hidden></div>
+    <div class="nav"><button class="btn sec" id="newBtn" style="flex:1">+ Design another</button><button class="btn" id="ckBtn">Checkout →</button></div>
+  </div>
+
+  <!-- DEMO ONLY: CHECKOUT (on a real shop this is the bakery's own checkout) -->
+  <div class="pnl" id="pn4">
+    <h2 style="font-size:22px">Checkout</h2>
+    <div class="sbox" id="coSum" style="margin-bottom:12px"></div>
+    <div class="fld" id="coEmailF"><label for="coEmail">Email address</label><input id="coEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="fld"><label for="coName">Name (optional)</label><input id="coName" autocomplete="name"></div>
+    <div class="fld"><label for="coShop">Collect from</label><select id="coShop"></select></div>
+    <div class="fld"><label for="coDate">Collection date</label><input id="coDate" type="date"></div>
+    <div class="sbox" style="margin-bottom:6px"><div class="sr"><span>Payment</span><span>Pay on collection</span></div></div>
+    <div class="err-msg" id="coErr"></div>
+    <div class="nav"><button class="btn sec" id="coBack">← Basket</button><button class="btn" id="coPlace">Place order</button></div>
+  </div>
+
+  <!-- DEMO ONLY: ORDER CONFIRMATION -->
+  <div class="pnl" id="pn5">
+    <div class="okbox"><div class="tick">✓</div><h2 id="okTitle">Thank you!</h2><p id="okText"></p></div>
+    <div id="okList"></div>
+    <div class="demo-note" id="okNote"></div>
+    <div class="nav"><button class="btn sec" id="okNew" style="flex:1">+ Design another</button><button class="btn" id="okBakery">See what the bakery receives →</button></div>
+  </div>
+
+  <!-- DEMO ONLY: BAKERY VIEW (what staff see; on a real shop this is in the shop's admin) -->
+  <div class="pnl" id="pn6">
+    <div class="bvHead"><b id="bvTitle">Bakery view</b><span>What the staff see for each order: the design, the print-ready file and the customer's photo.</span></div>
+    <div class="bvTabs" id="bvTabs"><button data-f="all" class="a">All</button><button data-f="todo">Not printed yet</button><button data-f="done">Printed</button></div>
+    <div id="bvList"></div>
+    <div class="nav"><button class="btn sec" id="bvBack" style="flex:1">← Back to the designer</button></div>
+  </div>
+
+</section>
+
+<section class="pv">
+  <div class="pvh"><b>Preview</b><span id="pvBadge"></span></div>
+  <canvas id="cvs"></canvas>
+  <div class="pvnote" id="pvNote">Choose your cake to begin.</div>
+</section>
+</div>
+
+<div class="busy" id="busy">Preparing your topper…</div>
+
+<script>
+(function(){
+'use strict';
+
+// ---------- bakery + branding ----------
+var params = new URLSearchParams(location.search);
+var bakeryId = params.get('bakery');
+if (!BAKERIES[bakeryId]) bakeryId = DEFAULT_BAKERY;
+var B = BAKERIES[bakeryId];
+// Settings supplied by the WooCommerce plugin take over from the built-in list
+if (window.CTD_CONFIG && typeof window.CTD_CONFIG === 'object') B = window.CTD_CONFIG;
+var SHOP = !!(B.basket && B.basket.mode === 'shop' && B.basket.addUrl);
+if (params.get('embed') === '1' && !B.showHeader) document.body.classList.add('embed');
+if (B.googleFonts && B.googleFonts.length){
+  var gf = document.createElement('link'); gf.rel = 'stylesheet';
+  gf.href = 'https://fonts.googleapis.com/css2?' + B.googleFonts.map(function(f){ return 'family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@400;700'; }).join('&') + '&display=swap';
+  document.head.appendChild(gf);
+}
+
+var root = document.documentElement.style;
+root.setProperty('--pri', B.colors.primary);
+root.setProperty('--acc', B.colors.accent);
+root.setProperty('--bg', B.colors.background);
+root.setProperty('--surf', B.colors.surface);
+root.setProperty('--tx', B.colors.text);
+root.setProperty('--mut', B.colors.muted);
+root.setProperty('--hf', B.fonts.heading);
+root.setProperty('--bf', B.fonts.body);
+document.title = B.name + ' · Cake Topper Designer';
+
+function $(id){ return document.getElementById(id); }
+$('bName').textContent = B.name;
+$('bTag').textContent = B.tagline || '';
+if (B.logoUrl){ $('logo').src = B.logoUrl; $('logo').hidden = false; }
+if (B.website){ $('siteLink').href = B.website; $('siteLink').hidden = false; }
+
+function money(v){ return B.currency + v.toFixed(2); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+// ---------- constants ----------
+var SHEETS = { A4:{ w:8.27, h:11.69 }, A3:{ w:11.69, h:16.54 } };
+var SHEET_MARGIN = 0.25;  // unprintable border, inches
+var DPI = 300;
+var FONTS = [
+  { n:'Script',  f:"'Dancing Script',cursive",   w:'700' },
+  { n:'Elegant', f:"'Great Vibes',cursive",      w:'400' },
+  { n:'Classic', f:"'Playfair Display',serif",   w:'700' },
+  { n:'Fun',     f:"'Lobster',cursive",          w:'400' },
+  { n:'Playful', f:"'Pacifico',cursive",         w:'400' },
+  { n:'Bold',    f:"'Bebas Neue',sans-serif",    w:'400' },
+  { n:'Modern',  f:"'Righteous',sans-serif",     w:'400' },
+  { n:'Clean',   f:"'Lato',sans-serif",          w:'900' }
+];
+var COLOURS = ['#3d1f0a','#000000','#ffffff','#c9922a','#d6336c','#e8590c','#f2c94c','#2b8a3e','#1971c2','#7048e8','#f8bbd0','#b2ebf2'];
+var PHRASES = [
+  ['Happy Birthday','Congratulations','Happy Anniversary','Happy Retirement','Well Done','Welcome Baby','Happy Christening','Happy Communion','Just Married','Merry Christmas'],
+  ['With love','Love from all of us','Many happy returns','Best wishes','Celebrate!','Cheers!','Forever & always']
+];
+var TYPES = [
+  { id:'round',   n:'Round cake' },
+  { id:'square',  n:'Square cake' },
+  { id:'rect',    n:'Rectangle cake' },
+  { id:'cupcake', n:'Cupcakes' },
+  { id:'cookie',  n:'Cookies' }
+];
+
+// ---------- state ----------
+function freshDesign(){
+  return {
+    bg:'#ffffff', img:null, imgSrc:null, imgX:0, imgY:0, imgScale:1, imgRot:0,
+    texts:[
+      { text:'', font:0, color:B.colors.text, outline:'#ffffff', size:0.12, x:0, y:-0.32, curve:false },
+      { text:'', font:0, color:B.colors.text, outline:'#ffffff', size:0.08, x:0, y: 0.34, curve:false }
+    ]
+  };
+}
+var S = { step:0, type:null, size:null, qty:null, layer:'photo', design:freshDesign(), ref:null, pdfBlob:null };
+
+// ---------- geometry ----------
+function isMulti(){ return S.type === 'cupcake' || S.type === 'cookie'; }
+function cakeDims(){                 // the cake itself, inches
+  if (!ready()) return null;
+  if (S.type === 'round')  return { shape:'circle', w:S.size, h:S.size };
+  if (S.type === 'square') return { shape:'rect', w:S.size, h:S.size };
+  if (S.type === 'rect')   return { shape:'rect', w:S.size[0], h:S.size[1] };
+  var d = B.products[S.type].diameterIn;
+  return { shape:'circle', w:d + 0.6, h:d + 0.6 };
+}
+function topperDims(){               // the printed topper, inches
+  if (!S.type) return null;
+  if (isMulti()){ var d = B.products[S.type].diameterIn; return { shape:'circle', w:d, h:d }; }
+  var c = cakeDims(), m = B.edgeMarginIn;
+  var w = c.w - m, h = c.h - m;
+  if (B.largeCakes !== 'pieces'){
+    // shrink (keeping proportions) so it prints on one sheet
+    var sh = SHEETS[B.sheet] || SHEETS.A4;
+    var shortMax = Math.min(B.maxTopperIn || 7.5, sh.w - 2*SHEET_MARGIN);
+    var longMax = sh.h - 2*SHEET_MARGIN;
+    var lo = Math.max(w, h), sm = Math.min(w, h);
+    var k = Math.min(1, shortMax / sm, longMax / lo);
+    w *= k; h *= k;
+  }
+  return { shape:c.shape, w:w, h:h };
+}
+function sheetPlan(){
+  var sh = SHEETS[B.sheet] || SHEETS.A4;
+  var pw = sh.w - 2*SHEET_MARGIN, ph = sh.h - 2*SHEET_MARGIN;
+  var t = topperDims();
+  if (!t) return null;
+  if (isMulti()){
+    var gap = 0.2;
+    var cols = Math.floor((pw + gap) / (t.w + gap)), rows = Math.floor((ph + gap) / (t.h + gap));
+    var per = Math.max(1, cols * rows);
+    return { kind:'multi', cols:cols, rows:rows, per:per, sheets:Math.ceil(S.qty / per), landscape:false };
+  }
+  var eps = 1e-6;
+  var p = { nx:Math.ceil(t.w/pw - eps), ny:Math.ceil(t.h/ph - eps), landscape:false };
+  var l = { nx:Math.ceil(t.w/ph - eps), ny:Math.ceil(t.h/pw - eps), landscape:true };
+  var best = (l.nx*l.ny < p.nx*p.ny) ? l : p;
+  return { kind:'tiles', nx:best.nx, ny:best.ny, sheets:best.nx*best.ny, landscape:best.landscape };
+}
+function price(){
+  var p = sheetPlan(); if (!p) return 0;
+  var table = B.prices[S.type] || {};
+  var key = isMulti() ? S.qty : (Array.isArray(S.size) ? S.size[0] + 'x' + S.size[1] : S.size);
+  return (table[key] != null) ? table[key] : p.sheets * B.prices.perSheet;
+}
+function fmtIn(v){ return (Math.round(v*10)/10) + '"'; }
+function productLabel(){
+  if (!S.type) return '';
+  if (S.type === 'round')  return S.size + '" round cake';
+  if (S.type === 'square') return S.size + '" square cake';
+  if (S.type === 'rect')   return S.size[0] + '" × ' + S.size[1] + '" rectangle cake';
+  return S.qty + ' ' + (S.type === 'cupcake' ? 'cupcakes' : 'cookies');
+}
+function topperLabel(){
+  var t = topperDims(); if (!t) return '';
+  if (isMulti()) return S.qty + ' × ' + fmtIn(t.w) + ' round toppers';
+  return t.shape === 'circle' ? fmtIn(t.w) + ' round topper' : fmtIn(t.w) + ' × ' + fmtIn(t.h) + ' topper';
+}
+
+// ---------- drawing ----------
+function shapePath(ctx, cx, cy, w, h, shape){
+  ctx.beginPath();
+  if (shape === 'circle'){ ctx.ellipse(cx, cy, w/2, h/2, 0, 0, Math.PI*2); return; }
+  var r = Math.min(w, h) * 0.03, x = cx - w/2, y = cy - h/2;
+  ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
+}
+function fontStr(t, px){ var f = FONTS[t.font]; return f.w + ' ' + px + 'px ' + f.f; }
+function paintGlyph(ctx, str, x, y, t, fs){
+  if (t.outline && t.outline !== 'none'){
+    ctx.lineWidth = fs * 0.14; ctx.strokeStyle = t.outline; ctx.lineJoin = 'round';
+    ctx.strokeText(str, x, y);
+  }
+  ctx.fillStyle = t.color; ctx.fillText(str, x, y);
+}
+function drawText(ctx, cx, cy, W, H, t){
+  if (!t.text) return;
+  var fs = t.size * Math.min(W, H);
+  ctx.save();
+  ctx.font = fontStr(t, fs);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var r = Math.abs(t.y) * Math.min(W, H);
+  if (t.curve && r > fs * 0.8){
+    var ox = cx + t.x * W, top = t.y < 0;
+    var chars = Array.from(t.text);
+    var ws = chars.map(function(c){ return ctx.measureText(c).width; });
+    var total = ws.reduce(function(a, b){ return a + b; }, 0);
+    var a = top ? -Math.PI/2 - total/r/2 : Math.PI/2 + total/r/2;
+    chars.forEach(function(c, i){
+      var mid = top ? a + ws[i]/r/2 : a - ws[i]/r/2;
+      ctx.save();
+      ctx.translate(ox + r*Math.cos(mid), cy + r*Math.sin(mid));
+      ctx.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);
+      paintGlyph(ctx, c, 0, 0, t, fs);
+      ctx.restore();
+      a = top ? a + ws[i]/r : a - ws[i]/r;
+    });
+  } else {
+    paintGlyph(ctx, t.text, cx + t.x * W, cy + t.y * H, t, fs);
+  }
+  ctx.restore();
+}
+function drawDesign(ctx, cx, cy, ppi, dims, d){
+  var W = dims.w * ppi, H = dims.h * ppi;
+  ctx.save();
+  shapePath(ctx, cx, cy, W, H, dims.shape); ctx.clip();
+  ctx.fillStyle = d.bg; ctx.fillRect(cx - W/2 - 1, cy - H/2 - 1, W + 2, H + 2);
+  if (d.img){
+    var iw = d.img.naturalWidth, ih = d.img.naturalHeight;
+    var sc = Math.max(W/iw, H/ih) * d.imgScale;
+    ctx.save();
+    ctx.translate(cx + d.imgX * W, cy + d.imgY * H);
+    ctx.rotate(d.imgRot * Math.PI / 180);
+    ctx.drawImage(d.img, -iw*sc/2, -ih*sc/2, iw*sc, ih*sc);
+    ctx.restore();
+  }
+  d.texts.forEach(function(t){ drawText(ctx, cx, cy, W, H, t); });
+  ctx.restore();
+}
+
+// ---------- preview ----------
+var cvs = $('cvs'), ctx = cvs.getContext('2d');
+var PV = null;   // current preview geometry {cx, cy, ppi, dims} in CSS px
+function render(){
+  var box = cvs.parentElement.clientWidth - 32;
+  var cssW = Math.max(200, Math.min(box, 560, window.innerWidth <= 820 ? Math.round(window.innerHeight * 0.42) : 560));
+  var cake = cakeDims();
+  var ratio = cake ? cake.h / cake.w : 1;
+  var cssH = Math.round(cssW * ratio);
+  var dpr = window.devicePixelRatio || 1;
+  cvs.style.width = cssW + 'px'; cvs.style.height = cssH + 'px';
+  cvs.width = Math.round(cssW * dpr); cvs.height = Math.round(cssH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  if (!cake){ PV = null; drawPlaceholder(cssW, cssH); return; }
+
+  var ppi = (cssW * 0.94) / cake.w, cx = cssW/2, cy = cssH/2;
+  // cake top (or cupcake top)
+  ctx.save();
+  shapePath(ctx, cx, cy, cake.w*ppi, cake.h*ppi, cake.shape);
+  ctx.fillStyle = isMulti() ? (S.type === 'cookie' ? '#e3b97c' : '#f4d9c4') : '#f6ecdc';
+  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 14; ctx.fill();
+  ctx.restore();
+  var t = topperDims();
+  drawDesign(ctx, cx, cy, ppi, t, S.design);
+  ctx.save(); shapePath(ctx, cx, cy, t.w*ppi, t.h*ppi, t.shape);
+  ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  PV = { cx:cx, cy:cy, ppi:ppi, dims:t };
+
+  $('pvBadge').textContent = topperLabel();
+  var plan = sheetPlan();
+  var note = isMulti()
+    ? 'One design, printed ' + S.qty + ' times on ' + plan.sheets + ' ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + '.'
+    : 'Shown on your ' + productLabel() + '. Prints on ' + plan.sheets + ' ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + (plan.sheets > 1 ? ', placed together on the cake.' : '.');
+  $('pvNote').textContent = note;
+}
+function drawPlaceholder(w, h){
+  ctx.save();
+  ctx.setLineDash([8, 6]); ctx.strokeStyle = B.colors.accent; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(w/2, h/2, w*0.4, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = B.colors.muted; ctx.font = '600 16px ' + B.fonts.body; ctx.textAlign = 'center';
+  ctx.fillText('Your topper appears here', w/2, h/2);
+  ctx.restore();
+  $('pvBadge').textContent = '';
+}
+window.addEventListener('resize', render);
+
+// drag on preview
+var drag = null;
+function ptr(e){ var r = cvs.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+function hitText(p){
+  if (!PV) return -1;
+  var W = PV.dims.w*PV.ppi, H = PV.dims.h*PV.ppi;
+  for (var i = S.design.texts.length - 1; i >= 0; i--){
+    var t = S.design.texts[i]; if (!t.text) continue;
+    var fs = t.size * Math.min(W, H);
+    ctx.font = fontStr(t, fs);
+    var tw = t.curve ? W * 0.8 : ctx.measureText(t.text).width;
+    var tx = PV.cx + t.x*W, ty = PV.cy + t.y*H;
+    if (Math.abs(p.x - tx) < tw/2 + 6 && Math.abs(p.y - ty) < fs*0.7 + 6) return i;
+  }
+  return -1;
+}
+cvs.addEventListener('pointerdown', function(e){
+  if (S.step !== 1 || !PV) return;
+  var p = ptr(e), ti = hitText(p);
+  if (ti >= 0) setLayer('t' + ti);
+  else if (S.design.img && S.layer !== 'photo') setLayer('photo');
+  var L = S.layer, d = S.design;
+  if (L === 'photo' && d.img) drag = { kind:'photo', sx:p.x, sy:p.y, ox:d.imgX, oy:d.imgY };
+  else if (L === 't0' || L === 't1'){ var t = d.texts[+L[1]]; if (t.text) drag = { kind:'text', t:t, sx:p.x, sy:p.y, ox:t.x, oy:t.y }; }
+  if (drag) cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', function(e){
+  if (!drag || !PV) return;
+  var p = ptr(e), W = PV.dims.w*PV.ppi, H = PV.dims.h*PV.ppi;
+  var dx = (p.x - drag.sx)/W, dy = (p.y - drag.sy)/H;
+  if (drag.kind === 'photo'){ S.design.imgX = drag.ox + dx; S.design.imgY = drag.oy + dy; }
+  else { drag.t.x = clamp(drag.ox + dx, -0.5, 0.5); drag.t.y = clamp(drag.oy + dy, -0.5, 0.5); }
+  render();
+});
+function endDrag(){ drag = null; }
+cvs.addEventListener('pointerup', endDrag);
+cvs.addEventListener('pointercancel', endDrag);
+cvs.addEventListener('wheel', function(e){
+  if (S.step !== 1 || !S.design.img) return;
+  e.preventDefault();
+  setZoom(S.design.imgScale * (e.deltaY > 0 ? 0.95 : 1.05));
+}, { passive:false });
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+// ---------- step navigation ----------
+function go(step){
+  if (step >= 1 && step <= 2 && !ready()) return;
+  if (step === 3) renderBasket();
+  S.step = step;
+  document.body.classList.toggle('on-basket', step >= 3);
+  document.body.classList.toggle('on-cake', step === 0);
+  document.body.classList.toggle('no-size', !ready());
+  for (var i = 0; i < 7; i++) $('pn' + i).classList.toggle('a', i === step);
+  document.querySelectorAll('.st').forEach(function(b){
+    var n = +b.dataset.step;
+    b.classList.toggle('a', n === Math.min(step, 3));
+    b.classList.toggle('d', n < Math.min(step, 3));
+    b.disabled = n === 3 ? false : (n > 0 && !ready());
+  });
+  if (step === 2) fillSummary();
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.st').forEach(function(b){ b.onclick = function(){ go(+b.dataset.step); }; });
+document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(){ go(+b.dataset.go); }; });
+
+// ---------- step 1: cake ----------
+function shapeIcon(id){
+  var c = B.colors.primary;
+  var s = {
+    round:  '<circle cx="22" cy="22" r="17" fill="none" stroke="'+c+'" stroke-width="3"/>',
+    square: '<rect x="6" y="6" width="32" height="32" rx="2" fill="none" stroke="'+c+'" stroke-width="3"/>',
+    rect:   '<rect x="2" y="10" width="40" height="26" rx="2" fill="none" stroke="'+c+'" stroke-width="3"/>',
+    cupcake:'<path d="M10 22h24l-4 16H14z" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="22" cy="17" r="9" fill="none" stroke="'+c+'" stroke-width="3"/>',
+    cookie: '<circle cx="22" cy="22" r="16" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="16" cy="18" r="2" fill="'+c+'"/><circle cx="26" cy="26" r="2" fill="'+c+'"/><circle cx="25" cy="15" r="2" fill="'+c+'"/>'
+  };
+  return '<svg width="44" height="44" viewBox="0 0 44 44">' + s[id] + '</svg>';
+}
+function buildTypes(){
+  var g = $('typeGrid'); g.innerHTML = '';
+  TYPES.forEach(function(ty){
+    var p = B.products[ty.id];
+    if (!p || (Array.isArray(p) && !p.length)) return;
+    var b = document.createElement('button');
+    b.className = 'opt' + (S.type === ty.id ? ' s' : '');
+    b.innerHTML = shapeIcon(ty.id) + esc(ty.n);
+    b.onclick = function(){ pickType(ty.id); };
+    g.appendChild(b);
+  });
+}
+function pickType(id){
+  if (S.type !== id){ S.type = id; S.size = null; S.qty = null; }
+  buildTypes(); buildSizes(); updateCakeInfo(); render();
+  scrollIntoViewIfNeeded($('sizeWrap'));
+}
+function scrollIntoViewIfNeeded(el){
+  if (!el || el.hidden) return;
+  var r = el.getBoundingClientRect();
+  if (r.bottom > window.innerHeight || r.top < 0){ try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch (e){ el.scrollIntoView(); } }
+}
+function buildSizes(){
+  var w = $('sizeChips'); w.innerHTML = '';
+  if (!S.type){ $('sizeWrap').hidden = true; return; }
+  $('sizeWrap').hidden = false;
+  var p = B.products[S.type];
+  if (isMulti()){
+    $('sizeLbl').textContent = 'How many?';
+    p.quantities.forEach(function(q){ addChip(w, q + '', S.qty === q, function(){ S.qty = q; buildSizes(); updateCakeInfo(); render(); scrollIntoViewIfNeeded($('toDesign')); }); });
+  } else {
+    $('sizeLbl').textContent = 'Cake size';
+    p.forEach(function(sz){
+      var label = Array.isArray(sz) ? sz[0] + '" × ' + sz[1] + '"' : sz + '"';
+      var sel = S.size && (Array.isArray(sz) ? (S.size[0] === sz[0] && S.size[1] === sz[1]) : S.size === sz);
+      addChip(w, label, sel, function(){ S.size = sz; buildSizes(); updateCakeInfo(); render(); scrollIntoViewIfNeeded($('toDesign')); });
+    });
+  }
+}
+function addChip(parent, label, sel, fn){
+  var b = document.createElement('button');
+  b.className = 'chip' + (sel ? ' s' : ''); b.textContent = label; b.onclick = fn;
+  parent.appendChild(b);
+}
+function ready(){ return !!(S.type && (isMulti() ? S.qty : S.size)); }
+function updateCakeInfo(){
+  var ok = ready();
+  document.body.classList.toggle('no-size', !ok);
+  $('toDesign').disabled = !ok;
+  if (!ok){ $('cakeInfo').hidden = true; return; }
+  var plan = sheetPlan();
+  $('cakeInfo').hidden = false;
+  $('cakeInfo').innerHTML = 'Your topper: <b>' + esc(topperLabel()) + '</b><br>' +
+    plan.sheets + ' edible ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + ' · <b>' + money(price()) + '</b>' +
+    (plan.kind === 'tiles' && plan.sheets > 1 ? '<br><small>Too big for one sheet, so it\'s printed in ' + plan.sheets + ' pieces that join on the cake.</small>' : '');
+  document.querySelectorAll('.st').forEach(function(b){ var n = +b.dataset.step; b.disabled = n === 3 ? false : (n > 0 && !ok); });
+}
+$('toDesign').onclick = function(){
+  if (!ready()) return;
+  // cupcakes/cookies are small: start with one big centred line instead of top/bottom
+  var t = S.design.texts;
+  if (!t[0].text && !t[1].text){
+    if (isMulti()){ t[0].y = 0; t[0].size = 0.28; t[0].curve = false; t[1].y = 0.3; t[1].size = 0.12; }
+    else { t[0].y = -0.32; t[0].size = 0.12; t[1].y = 0.34; t[1].size = 0.08; }
+  }
+  go(1);
+};
+
+// ---------- step 2: design tools ----------
+function setLayer(L){
+  S.layer = L;
+  document.querySelectorAll('#layerTabs .tab').forEach(function(t){ t.classList.toggle('a', t.dataset.layer === L); });
+  $('tool-photo').classList.toggle('a', L === 'photo');
+  $('tool-text').classList.toggle('a', L === 't0' || L === 't1');
+  $('tool-bg').classList.toggle('a', L === 'bg');
+  if (L === 't0' || L === 't1') syncTextTool();
+}
+document.querySelectorAll('#layerTabs .tab').forEach(function(t){ t.onclick = function(){ setLayer(t.dataset.layer); }; });
+
+// photo
+$('fileIn').onchange = function(){
+  var f = this.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var d = S.design;
+      d.img = img; d.imgSrc = e.target.result; d.imgFile = f; d.imgX = 0; d.imgY = 0; d.imgScale = 1; d.imgRot = 0;
+      syncPhotoTool(); render();
+    };
+    img.onerror = function(){ var w = $('resWarn'); $('photoCtl').hidden = false; w.hidden = false; w.textContent = 'Sorry, that file could not be opened as a picture. Please try a JPG or PNG.'; };
+    img.src = e.target.result;
+  };
+  rd.readAsDataURL(f);
+  this.value = '';
+};
+function setZoom(v){ S.design.imgScale = clamp(v, 0.5, 4); $('zoomIn').value = Math.round(S.design.imgScale*100); syncPhotoTool(); render(); }
+$('zoomIn').oninput = function(){ setZoom(this.value / 100); };
+document.querySelectorAll('[data-rot]').forEach(function(b){
+  b.onclick = function(){ S.design.imgRot = (S.design.imgRot + (+b.dataset.rot) + 360) % 360; render(); };
+});
+$('fitBtn').onclick = function(){ var d = S.design; d.imgX = 0; d.imgY = 0; d.imgRot = 0; setZoom(1); };
+$('rmPhoto').onclick = function(){ var d = S.design; d.img = null; d.imgSrc = null; d.imgFile = null; syncPhotoTool(); render(); };
+function syncPhotoTool(){
+  var d = S.design, has = !!d.img;
+  $('photoCtl').hidden = !has;
+  $('uplLbl').firstChild.textContent = has ? '🔄 Change photo' : '📁 Tap to add a photo';
+  $('zoomIn').value = Math.round(d.imgScale * 100);
+  var w = $('resWarn'); w.hidden = true;
+  if (has && S.type){
+    var t = topperDims();
+    var ppiImg = 1 / (Math.max(t.w / d.img.naturalWidth, t.h / d.img.naturalHeight) * d.imgScale);
+    if (ppiImg < 150){
+      w.hidden = false;
+      w.textContent = ppiImg < 100
+        ? '⚠ This photo is small for a topper this size and will print blurry. A larger photo would look much better.'
+        : '⚠ This photo may look a little soft when printed this big.';
+    }
+  }
+}
+
+// text
+function curText(){ return S.design.texts[S.layer === 't1' ? 1 : 0]; }
+function syncTextTool(){
+  var i = S.layer === 't1' ? 1 : 0, t = curText();
+  $('txtLbl').textContent = i ? 'Bottom text' : 'Top text';
+  $('txtIn').value = t.text;
+  $('tSize').value = Math.round(t.size * 100);
+  $('curveOff').classList.toggle('s', !t.curve);
+  $('curveOn').classList.toggle('s', t.curve);
+  var ph = $('phrases'); ph.innerHTML = '';
+  PHRASES[i].forEach(function(p){
+    var b = document.createElement('button'); b.textContent = p;
+    b.onclick = function(){ curText().text = p; $('txtIn').value = p; render(); };
+    ph.appendChild(b);
+  });
+  var fc = $('fontChips'); fc.innerHTML = '';
+  FONTS.forEach(function(f, k){
+    var b = document.createElement('button');
+    b.className = 'chip' + (t.font === k ? ' s' : '');
+    b.textContent = f.n; b.style.fontFamily = f.f; b.style.fontWeight = f.w;
+    b.onclick = function(){ curText().font = k; syncTextTool(); render(); };
+    fc.appendChild(b);
+  });
+  swatches($('tCol'), t.color, false, function(c){ curText().color = c; syncTextTool(); render(); });
+  swatches($('tOut'), t.outline, true, function(c){ curText().outline = c; syncTextTool(); render(); });
+}
+function swatches(el, cur, allowNone, fn){
+  el.innerHTML = '';
+  if (allowNone){
+    var n = document.createElement('button'); n.className = 'none' + (cur === 'none' ? ' s' : ''); n.textContent = 'None';
+    n.onclick = function(){ fn('none'); }; el.appendChild(n);
+  }
+  COLOURS.forEach(function(c){
+    var b = document.createElement('button');
+    b.style.background = c; b.title = c; if (c.toLowerCase() === String(cur).toLowerCase()) b.className = 's';
+    b.onclick = function(){ fn(c); }; el.appendChild(b);
+  });
+  var pick = document.createElement('input'); pick.type = 'color'; pick.title = 'Any colour';
+  pick.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : '#000000';
+  pick.oninput = function(){ fn(pick.value); };
+  el.appendChild(pick);
+}
+$('txtIn').oninput = function(){ curText().text = this.value; render(); };
+$('tSize').oninput = function(){ curText().size = this.value / 100; render(); };
+$('curveOff').onclick = function(){ curText().curve = false; syncTextTool(); render(); };
+$('curveOn').onclick = function(){ curText().curve = true; syncTextTool(); render(); };
+
+// background
+function syncBg(){ swatches($('bgCol'), S.design.bg, false, function(c){ S.design.bg = c; syncBg(); render(); }); }
+
+// ---------- step 3: order ----------
+function fillSummary(){
+  var d = S.design, rows = [
+    ['Cake', productLabel()],
+    ['Topper', topperLabel()],
+    ['Photo', d.img ? 'Yes' : 'No'],
+    ['Top text', d.texts[0].text || '—'],
+    ['Bottom text', d.texts[1].text || '—'],
+    ['Edible sheets', sheetPlan().sheets + ' × ' + B.sheet]
+  ];
+  $('summary').innerHTML = rows.map(function(r){ return '<div class="sr"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join('') +
+    '<div class="sr tot"><span>Total</span><span>' + money(price()) + '</span></div>';
+}
+function makeRef(){
+  var pre = (B.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'TOP').toUpperCase();
+  var d = new Date(), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+  return pre + '-' + ymd + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+function orderErr(msg){ var e = $('orderErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+function previewJpeg(size){
+  var t = topperDims(), px = size || 360, ppi = px / Math.max(t.w, t.h);
+  var c = document.createElement('canvas'); c.width = Math.round(t.w*ppi); c.height = Math.round(t.h*ppi);
+  var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  drawDesign(x, c.width/2, c.height/2, ppi, t, S.design);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+function dataUrlToBlob(u){
+  var p = u.split(','), bin = atob(p[1]), a = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type:'image/jpeg' });
+}
+
+// ---------- basket ----------
+var BASKET = [];
+$('addBtn').onclick = async function(){
+  var d = S.design;
+  if (!d.img && !d.texts[0].text && !d.texts[1].text){ orderErr('Your topper is empty. Add a photo or some text first.'); return; }
+  if (d.img && !$('cRights').checked){ orderErr('Please confirm you have permission to use your photo.'); return; }
+  orderErr('');
+  var btn = this; btn.disabled = true; $('busy').classList.add('show');
+  try {
+    await ensureFonts();
+    var ref = makeRef();
+    var item = {
+      ref: ref, cake: productLabel(), topper: topperLabel(), sheets: sheetPlan().sheets + ' x ' + B.sheet,
+      topText: d.texts[0].text, bottomText: d.texts[1].text, photo: !!d.img,
+      notes: $('cNotes').value.trim(), price: price(),
+      thumb: previewJpeg(), pdf: await buildPrintPdf(ref)
+    };
+    if (SHOP){
+      var fd = new FormData();
+      fd.append('type', S.type);
+      fd.append('size', Array.isArray(S.size) ? S.size.join(',') : (S.size == null ? '' : String(S.size)));
+      fd.append('qty', S.qty == null ? '' : String(S.qty));
+      ['ref','cake','topper','sheets','topText','bottomText','notes'].forEach(function(k){ fd.append(k, item[k]); });
+      fd.append('has_photo', item.photo ? 'yes' : 'no');
+      fd.append('price', item.price.toFixed(2));
+      fd.append('print_file', item.pdf, ref + '.pdf');
+      fd.append('preview', dataUrlToBlob(item.thumb), ref + '.jpg');
+      if (d.img && d.imgFile) fd.append('photo_file', d.imgFile, d.imgFile.name || (ref + '-photo.jpg'));
+      var res = await fetch(B.basket.addUrl, { method:'POST', body:fd, credentials:'include' });
+      var json = null; try { json = await res.json(); } catch (e){}
+      if (!res.ok || !json || !json.success){
+        var m = json && json.data && json.data.message;
+        var er = new Error(m || ('add failed ' + res.status)); er.userMessage = m; throw er;
+      }
+      if (json.data && json.data.price != null) item.price = +json.data.price;
+      if (json.data && json.data.cart_count != null) S.shopCount = json.data.cart_count;
+    }
+    if (!SHOP){ item.printImg = previewJpeg(1200); item.photoFile = d.img ? d.imgFile : null; }
+    BASKET.push(item);
+    $('cNotes').value = ''; $('cRights').checked = false;
+    S.design = freshDesign(); syncPhotoTool(); syncBg(); setLayer('photo');
+    $('addedMsg').hidden = SHOP;
+    showBasket();
+  } catch (err){
+    console.error(err);
+    orderErr(err.userMessage || ('Sorry, that didn\'t work. Please try again' + (B.phone ? ', or call us on ' + B.phone : '') + '.'));
+  } finally {
+    btn.disabled = false; $('busy').classList.remove('show');
+  }
+};
+function updateCount(){ $('bskCount').textContent = BASKET.length; $('bskCount2').textContent = BASKET.length; }
+function renderBasket(){
+  updateCount();
+  $('ckBtn').textContent = SHOP ? 'Go to basket & checkout →' : 'Checkout →';
+  var hd = $('pn3').querySelector('h2'); if (hd) hd.textContent = SHOP ? 'Added to your basket' : 'Your basket';
+  var L = $('bskList');
+  $('ckNote').hidden = true;
+  if (SHOP) $('ckBtn').disabled = false;
+  if (!BASKET.length){
+    if (SHOP){ L.innerHTML = '<div class="bempty">Nothing added yet in this visit. Your full basket is on the next page.</div>'; $('bskTotal').hidden = true; return; }
+    L.innerHTML = '<div class="bempty">Your basket is empty.</div>';
+    $('bskTotal').hidden = true; $('ckBtn').disabled = true; return;
+  }
+  $('ckBtn').disabled = false;
+  L.innerHTML = BASKET.map(function(it, i){
+    var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
+    return '<div class="bitem"><img src="' + it.thumb + '" alt="Topper preview"><div class="bi"><b>Edible topper for ' + esc(it.cake) + '</b>' +
+      esc(it.topper) + (it.photo ? ' · with photo' : '') + (txt ? '<br>' + txt : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') +
+      (SHOP ? '' : '<br><button class="lnk" data-dl="' + i + '">Print file</button><button class="lnk" data-rm="' + i + '">Remove</button>') + '</div>' +
+      '<div class="bp">' + money(it.price) + '</div></div>';
+  }).join('');
+  var total = BASKET.reduce(function(a, it){ return a + it.price; }, 0);
+  $('bskTotal').hidden = false;
+  $('bskTotal').innerHTML = '<div class="sr tot"><span>Total (' + BASKET.length + ' item' + (BASKET.length > 1 ? 's' : '') + ')</span><span>' + money(total) + '</span></div>';
+  L.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick = function(){ BASKET.splice(+b.dataset.rm, 1); $('addedMsg').hidden = true; renderBasket(); }; });
+  L.querySelectorAll('[data-dl]').forEach(function(b){ b.onclick = function(){ var it = BASKET[+b.dataset.dl]; saveFile(it.pdf, it.ref + '.pdf'); }; });
+}
+function showBasket(){ renderBasket(); go(3); }
+$('bskBtn').onclick = function(){ $('addedMsg').hidden = true; showBasket(); };
+$('bskBtn2').onclick = $('bskBtn').onclick;
+// Opens a shop page from inside the designer. The page that holds the designer (the bakery's own
+// page) is navigated, not the very top window: some hosts wrap the shop in their own frames
+// and silently block a jump of the top window.
+function openPage(url){
+  try { window.parent.postMessage({ ctdGo: url }, '*'); } catch (e) {}
+  try { if (window.parent !== window) { window.parent.location.href = url; return; } } catch (e) {}
+  try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+}
+$('ckBtn').onclick = function(){
+  if (!BASKET.length) return;
+  if (SHOP && B.basket.cartUrl){ openPage(B.basket.cartUrl); return; }
+  if (!SHOP){ openCheckout(); return; }
+  var n = $('ckNote'); n.hidden = false;
+  n.innerHTML = '<b>Demo:</b> on the live version, Checkout takes the customer to ' + esc(B.name) + '\'s own online basket with these toppers in it (alongside any cake they\'re ordering). ' +
+    'They choose collection or delivery and pay there as normal, and the bakery gets each topper\'s print file with the order. Use “Print file” above to see exactly what the bakery would print.';
+};
+$('newBtn').onclick = function(){ $('addedMsg').hidden = true; go(0); };
+
+// ---------- demo checkout, confirmation and bakery view (demo mode only) ----------
+var ORDERS = [], nextOrder = 1001, bvFilter = 'all';
+if (!SHOP){ $('bvOpen').hidden = false; $('bvOpen').textContent = 'Staff view'; }
+$('bvOpen').onclick = function(){ showBakery(); };
+function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function openCheckout(){
+  var shops = (B.shops && B.shops.length) ? B.shops : [B.address || B.name];
+  $('coShop').innerHTML = shops.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('');
+  var d = new Date(); d.setDate(d.getDate() + (B.leadTimeDays || 1));
+  $('coDate').min = ymd(d); if (!$('coDate').value || $('coDate').value < $('coDate').min) $('coDate').value = ymd(d);
+  var total = BASKET.reduce(function(a, it){ return a + it.price; }, 0);
+  $('coSum').innerHTML = BASKET.map(function(it){ return '<div class="sr"><span>Topper for ' + esc(it.cake) + '</span><span>' + money(it.price) + '</span></div>'; }).join('') +
+    '<div class="sr tot"><span>Total</span><span>' + money(total) + '</span></div>';
+  $('coErr').textContent = ''; $('coEmailF').classList.remove('err');
+  go(4);
+}
+$('coBack').onclick = function(){ go(3); };
+$('coEmail').oninput = function(){ $('coEmailF').classList.remove('err'); $('coErr').textContent = ''; };
+$('coPlace').onclick = function(){
+  var email = $('coEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('coEmailF').classList.add('err'); $('coErr').textContent = 'Please enter your email address.'; return; }
+  var o = { no: nextOrder++, email: email, name: $('coName').value.trim(), shop: $('coShop').value, date: $('coDate').value,
+            placed: new Date(), items: BASKET.splice(0, BASKET.length) };
+  o.items.forEach(function(it){ it.printed = null; });
+  ORDERS.unshift(o); updateCount();
+  $('okTitle').textContent = 'Thank you! Order #' + o.no;
+  $('okText').textContent = 'Collect from ' + o.shop + ' on ' + new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' }) + '. Pay when you collect.';
+  $('okList').innerHTML = o.items.map(function(it){ return '<div class="bitem"><img src="' + it.thumb + '" alt="Your topper"><div class="bi"><b>Topper for ' + esc(it.cake) + '</b>' + esc(it.topper) + '<br>Ref ' + esc(it.ref) + '</div><div class="bp">' + money(it.price) + '</div></div>'; }).join('');
+  $('okNote').innerHTML = '<b>Demo:</b> on ' + esc(B.name) + '\'s real website this is their own checkout and confirmation email. The order, with each topper\'s print-ready file, goes straight to the bakery.';
+  go(5);
+};
+$('okNew').onclick = function(){ go(0); };
+$('okBakery').onclick = function(){ showBakery(); };
+$('bvBack').onclick = function(){ go(BASKET.length ? 3 : 0); };
+document.querySelectorAll('#bvTabs button').forEach(function(b){ b.onclick = function(){ bvFilter = b.dataset.f; document.querySelectorAll('#bvTabs button').forEach(function(x){ x.classList.toggle('a', x === b); }); renderBakery(); }; });
+function showBakery(){ $('bvTitle').textContent = B.name + ' · staff view'; renderBakery(); go(6); }
+function renderBakery(){
+  var L = $('bvList');
+  if (!ORDERS.length){ L.innerHTML = '<div class="bempty">No orders yet. Design a topper, add it to the basket and check out, and it appears here straight away.</div>'; return; }
+  var html = '';
+  ORDERS.forEach(function(o, oi){
+    var items = o.items.map(function(it, ii){ return { it: it, ii: ii }; }).filter(function(x){ return bvFilter === 'all' || (bvFilter === 'done') === !!x.it.printed; });
+    if (!items.length) return;
+    html += '<div class="bvOrd"><div class="oh"><b>Order #' + o.no + '</b><span>' + o.placed.toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + '</span></div>' +
+      '<div style="font-size:13px">' + esc(o.name || 'Customer') + ' · ' + esc(o.email) + '<br>Collect: <b>' + esc(o.shop) + '</b>, ' + new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' }) + ' · Pay on collection</div>';
+    items.forEach(function(x){
+      var it = x.it, k = oi + '-' + x.ii;
+      var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
+      html += '<div class="bvIt"><img src="' + it.thumb + '" alt="Design"><div class="bi"><b>' + esc(it.cake) + '</b><br>Topper: ' + esc(it.topper) + '<br>Print on: ' + esc(it.sheets) +
+        (txt ? '<br>Text: ' + txt : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') + '<br>Design ref: ' + esc(it.ref) +
+        (it.printed ? '<br><span style="color:#2e7d32;font-weight:700">✓ Printed ' + it.printed.toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' }) + '</span>' : '') + '</div>' +
+        '<div class="bvBtns"><button class="pri" data-bv="view" data-k="' + k + '">View print image</button><button data-bv="pdf" data-k="' + k + '">Download print file (PDF)</button>' +
+        (it.photoFile ? '<button data-bv="photo" data-k="' + k + '">Original photo</button>' : '') +
+        '<button data-bv="printed" data-k="' + k + '"' + (it.printed ? ' class="done">✓ Printed (undo)' : '>Mark printed') + '</button></div>' +
+        '<div class="bvView" id="bvv-' + k + '" hidden></div></div>';
+    });
+    html += '</div>';
+  });
+  L.innerHTML = html || '<div class="bempty">Nothing here.</div>';
+  L.querySelectorAll('[data-bv]').forEach(function(b){ b.onclick = function(){
+    var p = b.dataset.k.split('-'), o = ORDERS[+p[0]], it = o.items[+p[1]], box = $('bvv-' + b.dataset.k);
+    if (b.dataset.bv === 'view'){ box.hidden = !box.hidden; if (!box.hidden) box.innerHTML = '<img src="' + it.printImg + '" alt="Print image">'; }
+    else if (b.dataset.bv === 'pdf') saveFile(it.pdf, 'order-' + o.no + '-' + it.ref + '-print.pdf');
+    else if (b.dataset.bv === 'photo' && it.photoFile){ box.hidden = false; box.innerHTML = '<img src="' + URL.createObjectURL(it.photoFile) + '" alt="Original photo">'; }
+    else if (b.dataset.bv === 'printed'){ it.printed = it.printed ? null : new Date(); renderBakery(); }
+  }; });
+}
+
+async function saveFile(blob, name){
+  // Inside a Claude artifact, downloads go through the platform's save dialog
+  if (window.claude && typeof window.claude.use === 'function'){
+    try {
+      var dl = await window.claude.use('downloads');
+      if (dl){ await dl.save({ filename:name, data:blob }); return; }
+    } catch (e){ if (e && e.code === 'declined') return; }
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+
+// ---------- print file ----------
+function ensureFonts(){
+  return Promise.all(FONTS.map(function(f){ return document.fonts.load(f.w + ' 40px ' + f.f).catch(function(){}); }));
+}
+function canvasToJpegBytes(c){
+  return new Promise(function(resolve){
+    c.toBlob(function(b){ b.arrayBuffer().then(function(ab){ resolve(new Uint8Array(ab)); }); }, 'image/jpeg', 0.93);
+  });
+}
+function renderTopperCanvas(){
+  var t = topperDims();
+  var c = document.createElement('canvas');
+  c.width = Math.round(t.w * DPI); c.height = Math.round(t.h * DPI);
+  var x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  drawDesign(x, c.width/2, c.height/2, DPI, t, S.design);
+  if (B.cutGuides){
+    shapePath(x, c.width/2, c.height/2, c.width - 2, c.height - 2, t.shape);
+    x.strokeStyle = '#d0d0d0'; x.lineWidth = 2; x.stroke();
+  }
+  return c;
+}
+async function buildPrintPdf(ref){
+  var sh = SHEETS[B.sheet] || SHEETS.A4;
+  var plan = sheetPlan(), t = topperDims();
+  var pdf = new MiniPdf();
+  var full = renderTopperCanvas();
+  var pageW = plan.landscape ? sh.h : sh.w, pageH = plan.landscape ? sh.w : sh.h;
+
+  if (plan.kind === 'tiles'){
+    var tw = t.w / plan.nx, th = t.h / plan.ny, n = 0;
+    for (var iy = 0; iy < plan.ny; iy++) for (var ix = 0; ix < plan.nx; ix++){
+      n++;
+      var tc = document.createElement('canvas');
+      tc.width = Math.round(tw * DPI); tc.height = Math.round(th * DPI);
+      var tx = tc.getContext('2d');
+      tx.fillStyle = '#ffffff'; tx.fillRect(0, 0, tc.width, tc.height);
+      tx.drawImage(full, Math.round(ix*tw*DPI), Math.round(iy*th*DPI), tc.width, tc.height, 0, 0, tc.width, tc.height);
+      var img = { w:tc.width, h:tc.height, bytes:await canvasToJpegBytes(tc) };
+      var label = ref + ' · ' + topperLabel() + (plan.sheets > 1 ? ' · piece ' + n + ' of ' + plan.sheets + ' (row ' + (iy+1) + ', column ' + (ix+1) + ')' : '') + ' · print at 100% / actual size';
+      pdf.addPage(pageW, pageH, [{ img:img, x:(pageW - tw)/2, y:(pageH - th)/2, w:tw, h:th }], label);
+    }
+  } else {
+    var one = { w:full.width, h:full.height, bytes:await canvasToJpegBytes(full) };
+    var gap = 0.2, d = t.w;
+    var gridW = plan.cols*d + (plan.cols-1)*gap, gridH = plan.rows*d + (plan.rows-1)*gap;
+    var left = S.qty;
+    for (var s = 0; s < plan.sheets; s++){
+      var items = [];
+      for (var r = 0; r < plan.rows && left > 0; r++) for (var c = 0; c < plan.cols && left > 0; c++, left--){
+        items.push({ img:one, x:(pageW - gridW)/2 + c*(d+gap), y:(pageH - gridH)/2 + r*(d+gap), w:d, h:d });
+      }
+      pdf.addPage(pageW, pageH, items, ref + ' · ' + topperLabel() + ' · sheet ' + (s+1) + ' of ' + plan.sheets + ' · print at 100% / actual size');
+    }
+  }
+  return pdf.blob();
+}
+
+// Tiny PDF writer: JPEG images + one line of small text per page. Units in inches.
+function MiniPdf(){ this.pages = []; this.images = []; }
+MiniPdf.prototype.addPage = function(w, h, items, label){
+  var self = this;
+  items.forEach(function(it){ if (self.images.indexOf(it.img) < 0) self.images.push(it.img); });
+  this.pages.push({ w:w, h:h, items:items, label:label });
+};
+MiniPdf.prototype.blob = function(){
+  var enc = new TextEncoder(), parts = [], offs = [], len = 0, self = this;
+  function push(x){ var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
+  function obj(n, body){ offs[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); }
+  var pt = 72, nImg = this.images.length, nPages = this.pages.length;
+  // object numbers: 1 catalog, 2 pages, 3 font, 4.. images, then per page: page + content
+  var imgBase = 4, pageBase = imgBase + nImg;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, function(){ push('<< /Type /Catalog /Pages 2 0 R >>'); });
+  var kids = []; for (var i = 0; i < nPages; i++) kids.push((pageBase + i*2) + ' 0 R');
+  obj(2, function(){ push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + nPages + ' >>'); });
+  obj(3, function(){ push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); });
+  this.images.forEach(function(im, k){
+    obj(imgBase + k, function(){
+      push('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+      push(im.bytes); push('\nendstream');
+    });
+  });
+  function f(v){ return (Math.round(v * 100) / 100).toString(); }
+  function pdfText(s){ return s.replace(/[^\x20-\x7E]/g, function(c){ return c === '×' ? 'x' : c === '·' ? '-' : c === '"' ? '"' : '?'; }).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  this.pages.forEach(function(pg, i){
+    var W = pg.w * pt, H = pg.h * pt, xo = '', used = {}, cs = 'q\n';
+    pg.items.forEach(function(it){
+      var k = self.images.indexOf(it.img);
+      if (!used[k]){ used[k] = 1; xo += '/Im' + k + ' ' + (imgBase + k) + ' 0 R '; }
+      cs += 'q ' + f(it.w*pt) + ' 0 0 ' + f(it.h*pt) + ' ' + f(it.x*pt) + ' ' + f(H - (it.y + it.h)*pt) + ' cm /Im' + k + ' Do Q\n';
+    });
+    cs += 'Q\nBT /F1 7 Tf 0.55 g ' + f(0.3*pt) + ' ' + f(H - 0.18*pt) + ' Td (' + pdfText(pg.label) + ') Tj ET\n';
+    var cb = enc.encode(cs);
+    obj(pageBase + i*2, function(){
+      push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(W) + ' ' + f(H) + '] /Resources << /Font << /F1 3 0 R >> /XObject << ' + xo + '>> >> /Contents ' + (pageBase + i*2 + 1) + ' 0 R >>');
+    });
+    obj(pageBase + i*2 + 1, function(){ push('<< /Length ' + cb.length + ' >>\nstream\n'); push(cb); push('\nendstream'); });
+  });
+  var total = pageBase + nPages*2, xref = len;
+  var x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+  for (var n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  push(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(parts, { type:'application/pdf' });
+};
+
+// ---------- iframe height (for the WordPress plugin) ----------
+if (window.parent !== window){
+  var lastH = 0;
+  var postH = function(){
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (Math.abs(h - lastH) > 2){ lastH = h; try { window.parent.postMessage({ ctdHeight:h }, location.origin === 'null' ? '*' : location.origin); } catch (e){} }
+  };
+  if (window.ResizeObserver) new ResizeObserver(postH).observe(document.body);
+  setInterval(postH, 1000);
+}
+
+// ---------- start ----------
+buildTypes(); syncPhotoTool(); syncBg(); setLayer('photo'); renderBasket();
+document.body.classList.add('on-cake', 'no-size'); render();
+ensureFonts().then(render);
+window.__designer = { S:S, B:B, sheetPlan:sheetPlan, topperDims:topperDims, buildPrintPdf:buildPrintPdf };
+})();
+</script>
+</body>
+</html>
