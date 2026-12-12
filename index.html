@@ -155,7 +155,7 @@ body.embed .hdr{display:none}
 .fld input,.fld textarea{width:100%;border:2px solid var(--bd);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;color:var(--tx);background:var(--surf)}
 .fld textarea{min-height:64px;resize:vertical}
 .fld input:focus,.fld textarea:focus{outline:none;border-color:var(--pri)}
-.fld.err input{border-color:#c0392b}
+.fld.err input,.fld.err select{border-color:#c0392b}
 .chk{display:flex;gap:8px;font-size:13px;align-items:flex-start}
 .err-msg{color:#c0392b;font-size:13px;margin-top:8px;display:none}
 .done{text-align:center}
@@ -292,6 +292,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
   <div class="pnl" id="pn2">
     <div class="lbl">Your topper</div>
     <div class="sbox" id="summary"></div>
+    <div class="fld" id="shopF" style="margin-top:14px" hidden><label for="cShop">Collect your cake from</label><select id="cShop"></select></div>
     <div class="fld" style="margin-top:14px"><label for="cNotes">Note for the bakery (optional)</label><textarea id="cNotes" placeholder="e.g. it's going on a chocolate cake"></textarea></div>
     <label class="chk"><input type="checkbox" id="cRights"> <span>I own or have permission to use the photos in my design.</span></label>
     <div class="err-msg" id="orderErr"></div>
@@ -314,7 +315,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
     <div class="sbox" id="coSum" style="margin-bottom:12px"></div>
     <div class="fld" id="coEmailF"><label for="coEmail">Email address</label><input id="coEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="fld"><label for="coName">Name (optional)</label><input id="coName" autocomplete="name"></div>
-    <div class="fld"><label for="coShop">Collect from</label><select id="coShop"></select></div>
+    <div class="fld" id="coShopF"><label for="coShop">Collect from</label><select id="coShop"></select></div>
     <div class="fld"><label for="coDate">Collection date</label><input id="coDate" type="date"></div>
     <div class="sbox" style="margin-bottom:6px"><div class="sr"><span>Payment</span><span>Pay on collection</span></div></div>
     <div class="err-msg" id="coErr"></div>
@@ -849,6 +850,14 @@ $('curveOn').onclick = function(){ curText().curve = true; syncTextTool(); rende
 function syncBg(){ swatches($('bgCol'), S.design.bg, false, function(c){ S.design.bg = c; syncBg(); render(); }); }
 
 // ---------- step 3: order ----------
+// ---------- collection shop (bakeries with several outlets) ----------
+var SHOPS = (B.shops || []).filter(function(x){ return x && String(x).trim(); }).map(String);
+function chosenShop(){ return SHOPS.length > 1 ? $('cShop').value : (SHOPS[0] || ''); }
+if (SHOPS.length > 1){
+  $('shopF').hidden = false;
+  $('cShop').innerHTML = '<option value="">Choose a shop…</option>' + SHOPS.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('');
+  $('cShop').onchange = function(){ $('shopF').classList.remove('err'); if (this.value) orderErr(''); };
+}
 function fillSummary(){
   var d = S.design, rows = [
     ['Cake', productLabel()],
@@ -886,6 +895,7 @@ $('addBtn').onclick = async function(){
   var d = S.design;
   if (!d.img && !d.texts[0].text && !d.texts[1].text){ orderErr('Your topper is empty. Add a photo or some text first.'); return; }
   if (d.img && !$('cRights').checked){ orderErr('Please confirm you have permission to use your photo.'); return; }
+  if (SHOPS.length > 1 && !$('cShop').value){ orderErr('Please choose the shop you\'ll collect your cake from.'); $('shopF').classList.add('err'); return; }
   orderErr('');
   var btn = this; btn.disabled = true; $('busy').classList.add('show');
   try {
@@ -894,7 +904,7 @@ $('addBtn').onclick = async function(){
     var item = {
       ref: ref, cake: productLabel(), topper: topperLabel(), sheets: sheetPlan().sheets + ' x ' + B.sheet,
       topText: d.texts[0].text, bottomText: d.texts[1].text, photo: !!d.img,
-      notes: $('cNotes').value.trim(), price: price(),
+      notes: $('cNotes').value.trim(), price: price(), shop: chosenShop(),
       thumb: previewJpeg(), pdf: await buildPrintPdf(ref)
     };
     if (SHOP){
@@ -902,7 +912,7 @@ $('addBtn').onclick = async function(){
       fd.append('type', S.type);
       fd.append('size', Array.isArray(S.size) ? S.size.join(',') : (S.size == null ? '' : String(S.size)));
       fd.append('qty', S.qty == null ? '' : String(S.qty));
-      ['ref','cake','topper','sheets','topText','bottomText','notes'].forEach(function(k){ fd.append(k, item[k]); });
+      ['ref','cake','topper','sheets','topText','bottomText','notes','shop'].forEach(function(k){ fd.append(k, item[k]); });
       fd.append('has_photo', item.photo ? 'yes' : 'no');
       fd.append('price', item.price.toFixed(2));
       fd.append('print_file', item.pdf, ref + '.pdf');
@@ -947,7 +957,7 @@ function renderBasket(){
   L.innerHTML = BASKET.map(function(it, i){
     var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
     return '<div class="bitem"><img src="' + it.thumb + '" alt="Topper preview"><div class="bi"><b>Edible topper for ' + esc(it.cake) + '</b>' +
-      esc(it.topper) + (it.photo ? ' · with photo' : '') + (txt ? '<br>' + txt : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') +
+      esc(it.topper) + (it.photo ? ' · with photo' : '') + (txt ? '<br>' + txt : '') + (it.shop && SHOPS.length > 1 ? '<br>Collect from: ' + esc(it.shop) : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') +
       (SHOP ? '' : '<br><button class="lnk" data-dl="' + i + '">Print file</button><button class="lnk" data-rm="' + i + '">Remove</button>') + '</div>' +
       '<div class="bp">' + money(it.price) + '</div></div>';
   }).join('');
@@ -984,12 +994,18 @@ if (!SHOP){ $('bvOpen').hidden = false; $('bvOpen').textContent = 'Staff view'; 
 $('bvOpen').onclick = function(){ showBakery(); };
 function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function openCheckout(){
-  var shops = (B.shops && B.shops.length) ? B.shops : [B.address || B.name];
+  var shops = SHOPS.length ? SHOPS : [B.address || B.name];
   $('coShop').innerHTML = shops.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('');
+  // The shop was already chosen with each topper: use it, and only ask here if the toppers disagree
+  var picked = BASKET.map(function(it){ return it.shop; }).filter(Boolean);
+  var same = picked.length && picked.every(function(x){ return x === picked[0]; });
+  if (picked.length) $('coShop').value = picked[0];
+  $('coShopF').hidden = !!same;
   var d = new Date(); d.setDate(d.getDate() + (B.leadTimeDays || 1));
   $('coDate').min = ymd(d); if (!$('coDate').value || $('coDate').value < $('coDate').min) $('coDate').value = ymd(d);
   var total = BASKET.reduce(function(a, it){ return a + it.price; }, 0);
   $('coSum').innerHTML = BASKET.map(function(it){ return '<div class="sr"><span>Topper for ' + esc(it.cake) + '</span><span>' + money(it.price) + '</span></div>'; }).join('') +
+    (same ? '<div class="sr"><span>Collect from</span><span>' + esc(picked[0]) + '</span></div>' : '') +
     '<div class="sr tot"><span>Total</span><span>' + money(total) + '</span></div>';
   $('coErr').textContent = ''; $('coEmailF').classList.remove('err');
   go(4);
@@ -1099,7 +1115,7 @@ async function buildPrintPdf(ref){
       tx.fillStyle = '#ffffff'; tx.fillRect(0, 0, tc.width, tc.height);
       tx.drawImage(full, Math.round(ix*tw*DPI), Math.round(iy*th*DPI), tc.width, tc.height, 0, 0, tc.width, tc.height);
       var img = { w:tc.width, h:tc.height, bytes:await canvasToJpegBytes(tc) };
-      var label = ref + ' · ' + topperLabel() + (plan.sheets > 1 ? ' · piece ' + n + ' of ' + plan.sheets + ' (row ' + (iy+1) + ', column ' + (ix+1) + ')' : '') + ' · print at 100% / actual size';
+      var label = ref + ' · ' + topperLabel() + (chosenShop() ? ' · collect: ' + chosenShop() : '') + (plan.sheets > 1 ? ' · piece ' + n + ' of ' + plan.sheets + ' (row ' + (iy+1) + ', column ' + (ix+1) + ')' : '') + ' · print at 100% / actual size';
       pdf.addPage(pageW, pageH, [{ img:img, x:(pageW - tw)/2, y:(pageH - th)/2, w:tw, h:th }], label);
     }
   } else {
@@ -1112,7 +1128,7 @@ async function buildPrintPdf(ref){
       for (var r = 0; r < plan.rows && left > 0; r++) for (var c = 0; c < plan.cols && left > 0; c++, left--){
         items.push({ img:one, x:(pageW - gridW)/2 + c*(d+gap), y:(pageH - gridH)/2 + r*(d+gap), w:d, h:d });
       }
-      pdf.addPage(pageW, pageH, items, ref + ' · ' + topperLabel() + ' · sheet ' + (s+1) + ' of ' + plan.sheets + ' · print at 100% / actual size');
+      pdf.addPage(pageW, pageH, items, ref + ' · ' + topperLabel() + (chosenShop() ? ' · collect: ' + chosenShop() : '') + ' · sheet ' + (s+1) + ' of ' + plan.sheets + ' · print at 100% / actual size');
     }
   }
   return pdf.blob();
