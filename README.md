@@ -1,6 +1,8 @@
 # Cake Topper Designer – live demo
 
-**Open the demo: https://sugarsisters2026.github.io/topper-designer-demo/**
+**Open the demo: https://toppersdesigner.ie**
+
+Bakery versions: https://toppersdesigner.ie/?bakery=mannings · https://toppersdesigner.ie/?bakery=oconnors
 
 A normal web page: no sign-in, nothing to install. Customers pick their cake, design a topper sized to fit,
 add it to the basket and check out (demo checkout, email only, pay on collection). Tap **Staff view** to see

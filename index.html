@@ -60,6 +60,49 @@ var BAKERIES = {
     }
   },
 
+  // O'Connor's Craft Bakery (Ennis, Co. Clare): pitch demo, ?bakery=oconnors
+  oconnors: {
+    name: "O'Connor's Craft Bakery",
+    tagline: 'Irish owned family bakery · Clare, Limerick & Galway',
+    logoUrl: 'logos/oconnors.png',
+    logoBox: '#ffffff',                // logo sits on a white badge in the navy header
+    logoOnly: true,                    // the logo already shows the name, so hide the text name
+    website: 'https://www.oconnorsbakery.com/',
+    colors: { primary:'#0e2d6d', accent:'#a8955a', background:'#f7f5ef', surface:'#ffffff', text:'#14223f', muted:'#6b6f80' },
+    googleFonts: ['Nunito'],
+    fonts:  { heading:"'Nunito',sans-serif", body:"'Lato',sans-serif" },
+    address: "13 O'Connell Street, Ennis, Co. Clare",
+    phone: '065 682 2860',
+    shops: [
+      "Ennis, O'Connell Street",
+      'Ennis, Parnell Street',
+      'Ennis Shopping Centre',
+      'Shannon, Skycourt Shopping Centre',
+      "Limerick, Cruise's Street",
+      'Galway, Francis Street',
+      'Galway, Salthill',
+      'Gort, Bridge Street'
+    ],
+    hours: 'Mon–Sat 9am–6pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 1, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [6, 7, 8, 9, 10, 12, 14, 16, 18],
+      square: [6, 8, 10, 12, 14, 16, 18],
+      rect:   [[10, 8], [12, 8], [14, 10], [16, 12], [18, 12]],
+      cupcake:{ diameterIn: 2, quantities: [6, 12, 24] },
+      cookie: { diameterIn: 3, quantities: [6, 12, 24] }
+    },
+    prices: {
+      round:   { 6:6.50, 7:6.50, 8:7.50, 9:7.50, 10:8.50, 12:8.50, 14:9.50, 16:9.50, 18:9.50 },
+      square:  { 6:6.50, 8:7.50, 10:8.50, 12:8.50, 14:9.50, 16:9.50, 18:9.50 },
+      rect:    { '10x8':8.50, '12x8':9.50, '14x10':9.50, '16x12':10.50, '18x12':10.50 },
+      cupcake: { 6:6.00, 12:9.00, 24:16.00 },
+      cookie:  { 6:6.50, 12:10.00, 24:18.00 },
+      perSheet: 7.50
+    }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
@@ -207,6 +250,15 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
   /* phones: on the first step show the choices first; the preview appears once a size is picked */
   body.on-cake .pv{order:1}
   body.on-cake.no-size .pv{display:none}
+}
+@media (max-width:600px){
+  /* phones: keep the header to one line */
+  .hdr{padding:10px 12px;gap:8px}
+  .hdr .btag,.hdr #siteLink{display:none}
+  .hdr .bname{font-size:19px}
+  .hdr .brand img{height:40px!important;padding:3px 8px!important}
+  .hdr button{font-size:13px;padding:6px 10px!important;white-space:nowrap}
+  .hdr > div:last-child{gap:8px!important}
 }
 </style>
 </head>
@@ -382,7 +434,11 @@ document.title = B.name + ' · Cake Topper Designer';
 function $(id){ return document.getElementById(id); }
 $('bName').textContent = B.name;
 $('bTag').textContent = B.tagline || '';
-if (B.logoUrl){ $('logo').src = B.logoUrl; $('logo').hidden = false; }
+if (B.logoUrl){
+  $('logo').src = B.logoUrl; $('logo').hidden = false;
+  if (B.logoBox){ $('logo').style.background = B.logoBox; $('logo').style.padding = '4px 10px'; $('logo').style.borderRadius = '8px'; $('logo').style.height = '52px'; }
+  if (B.logoOnly){ $('bName').hidden = true; $('logo').alt = B.name; }
+}
 if (B.website){ $('siteLink').href = B.website; $('siteLink').hidden = false; }
 
 function money(v){ return B.currency + v.toFixed(2); }
