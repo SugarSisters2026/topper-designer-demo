@@ -313,7 +313,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
           <button class="sm" data-rot="-90">↺ 90°</button><button class="sm" data-rot="-5">−5°</button>
           <button class="sm" data-rot="5">+5°</button><button class="sm" data-rot="90">↻ 90°</button></div>
         <div class="row"><button class="sm" id="fitBtn">Centre &amp; fit</button><button class="sm" id="rmPhoto">🗑 Remove photo</button></div>
-        <div class="hint">Drag the photo on the preview to move it. Scroll or use the slider to zoom.</div>
+        <div class="hint">Drag the photo on the preview to move it. Pinch, scroll or use the slider to zoom.</div>
         <div class="warn" id="resWarn" hidden></div>
       </div>
     </div>
@@ -673,25 +673,54 @@ function hitText(p){
   }
   return -1;
 }
+// Pointers currently on the preview. One finger drags; two fingers pinch to zoom the photo
+// (or resize the text when a text layer is selected).
+var touches = {}, pinch = null;
+function touchList(){ return Object.keys(touches).map(function(k){ return touches[k]; }); }
+function gap(a, b){ return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+function startPinch(){
+  var t = touchList(); if (t.length < 2) return;
+  var d = S.design, L = S.layer;
+  drag = null;
+  if (L === 't0' || L === 't1'){ var tx = d.texts[+L[1]]; if (tx.text) pinch = { kind:'text', t:tx, d0:gap(t[0], t[1]), v0:tx.size }; }
+  else if (d.img) pinch = { kind:'photo', d0:gap(t[0], t[1]), v0:d.imgScale };
+}
 cvs.addEventListener('pointerdown', function(e){
   if (S.step !== 1 || !PV) return;
-  var p = ptr(e), ti = hitText(p);
+  var p = ptr(e);
+  touches[e.pointerId] = p;
+  cvs.setPointerCapture(e.pointerId);
+  if (touchList().length >= 2){ startPinch(); return; }
+  var ti = hitText(p);
   if (ti >= 0) setLayer('t' + ti);
   else if (S.design.img && S.layer !== 'photo') setLayer('photo');
   var L = S.layer, d = S.design;
   if (L === 'photo' && d.img) drag = { kind:'photo', sx:p.x, sy:p.y, ox:d.imgX, oy:d.imgY };
   else if (L === 't0' || L === 't1'){ var t = d.texts[+L[1]]; if (t.text) drag = { kind:'text', t:t, sx:p.x, sy:p.y, ox:t.x, oy:t.y }; }
-  if (drag) cvs.setPointerCapture(e.pointerId);
 });
 cvs.addEventListener('pointermove', function(e){
-  if (!drag || !PV) return;
-  var p = ptr(e), W = PV.dims.w*PV.ppi, H = PV.dims.h*PV.ppi;
+  if (!PV || !touches[e.pointerId]) return;
+  var p = ptr(e);
+  touches[e.pointerId] = p;
+  if (pinch){
+    var t = touchList(); if (t.length < 2) return;
+    var f = gap(t[0], t[1]) / pinch.d0;
+    if (pinch.kind === 'photo') setZoom(pinch.v0 * f);
+    else { pinch.t.size = clamp(pinch.v0 * f, 0.03, 0.3); $('tSize').value = Math.round(pinch.t.size * 100); render(); }
+    return;
+  }
+  if (!drag) return;
+  var W = PV.dims.w*PV.ppi, H = PV.dims.h*PV.ppi;
   var dx = (p.x - drag.sx)/W, dy = (p.y - drag.sy)/H;
   if (drag.kind === 'photo'){ S.design.imgX = drag.ox + dx; S.design.imgY = drag.oy + dy; }
   else { drag.t.x = clamp(drag.ox + dx, -0.5, 0.5); drag.t.y = clamp(drag.oy + dy, -0.5, 0.5); }
   render();
 });
-function endDrag(){ drag = null; }
+function endDrag(e){
+  if (e) delete touches[e.pointerId];
+  drag = null;
+  if (touchList().length < 2) pinch = null;
+}
 cvs.addEventListener('pointerup', endDrag);
 cvs.addEventListener('pointercancel', endDrag);
 cvs.addEventListener('wheel', function(e){
