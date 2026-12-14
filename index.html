@@ -165,6 +165,36 @@ var BAKERIES = {
     prices: { round: { 10:6.00 }, square: { 12:6.00, 14:6.00, 16:6.00 }, perSheet: 6.00 }
   },
 
+  // Bread 41 (organic sourdough bakery, 41 Pearse Street D2 + Stillorgan, Cabinteely, Bray, Greystones): pitch demo, ?bakery=bread41
+  // Online ordering is Flipdish (bread41.ie/order-online). Cakes 6" and 9" round, pre-order 4 days ahead,
+  // collect Thu–Sun 10–2 from Pearse St, Stillorgan, Cabinteely or Greystones. Topper prices are demo add-on prices only.
+  bread41: {
+    name: 'Bread 41',
+    tagline: 'Organic sourdough bakery · Dublin & Wicklow',
+    logoUrl: 'logos/bread41.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://bread41.ie/',
+    colors: { primary:'#141414', accent:'#c4975a', background:'#f5f1ea', surface:'#ffffff', text:'#141414', muted:'#6f6a62' },
+    googleFonts: ['Archivo'],
+    fonts:  { heading:"'Archivo',sans-serif", body:"'Archivo',sans-serif" },
+    address: '41 Pearse Street, Dublin 2',
+    phone: '',
+    intro: 'Printed on edible icing by our pastry team and placed on your celebration cake, sized to fit.',
+    shops: ['Pearse Street, Dublin 2', 'Stillorgan, Lower Kilmacud Road', 'Cabinteely, Old Bray Road', 'Greystones, Eden Road'],
+    hours: 'Cake collection Thu–Sun 10am–2pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 4, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [6, 9],
+      square: [],
+      rect:   [],
+      cupcake: null,
+      cookie: null
+    },
+    prices: { round: { 6:6.00, 9:8.00 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
