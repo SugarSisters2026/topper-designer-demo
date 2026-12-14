@@ -287,6 +287,36 @@ var BAKERIES = {
     prices: { rect: { '10x8':6.00, '15x10':8.00 }, perSheet: 8.00 }
   },
 
+  // Molloy's Bakery (family bakery since 1922, Abbeytown, Galway Road, Roscommon F42 R265; molloysbakery.ie is Shopify).
+  // Birthday cakes: 8" round, 9"x10", 12" and 14" square, each with "Edible image with writing" (customer attaches a JPG/PNG).
+  // Topper prices are their own edible-image upcharges: 8" +€6.50, 9x10 +€13, 12" +€12, 14" +€15. Larger cakes are collection only.
+  molloys: {
+    name: "Molloy's Bakery",
+    tagline: 'Family bakery in Roscommon since 1922',
+    logoUrl: 'logos/molloys.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://molloysbakery.ie/collections/birthday-cakes',
+    colors: { primary:'#2b2118', accent:'#f8af24', background:'#fdf7ea', surface:'#ffffff', text:'#2b2118', muted:'#7a6a55' },
+    googleFonts: ['Playfair Display'],
+    fonts:  { heading:"'Playfair Display',serif", body:"'Lato',sans-serif" },
+    address: 'Abbeytown, Galway Road, Roscommon F42 R265',
+    phone: '090 662 5940',
+    intro: 'Your own photo and message, printed on edible icing by our bakers and placed on your birthday cake, sized to fit.',
+    shops: ['Collect from our shop, Abbeytown, Roscommon'],
+    hours: 'Mon–Sat 8:30am–5pm (Thu–Fri to 6pm) · Sun 9am–2pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [8],
+      square: [12, 14],
+      rect:   [[10, 9]],
+      cupcake: null,
+      cookie: null
+    },
+    prices: { round: { 8:6.50 }, square: { 12:12.00, 14:15.00 }, rect: { '10x9':13.00 }, perSheet: 13.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
