@@ -134,6 +134,36 @@ var BAKERIES = {
     prices: { round: { 6:6.00, 8:8.00 }, perSheet: 8.00 }
   },
 
+  // Patisserie Royale (production bakery, South City Business Park, Tallaght D24; shop.royale.ie is WooCommerce): pitch demo, ?bakery=royale
+  // They already sell an "Edible Printed Image" add-on (€6) on celebration cakes and print in-house; free click & collect only.
+  royale: {
+    name: 'Patisserie Royale',
+    tagline: 'Dublin bakery since 2003 · Celebration cakes',
+    logoUrl: 'logos/royale.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://shop.royale.ie/',
+    colors: { primary:'#4b1d52', accent:'#c8a24a', background:'#faf6f0', surface:'#ffffff', text:'#2b1430', muted:'#7a6a72' },
+    googleFonts: ['Cormorant Garamond'],
+    fonts:  { heading:"'Cormorant Garamond',serif", body:"'Lato',sans-serif" },
+    address: 'Unit E21, South City Business Park, Dublin 24',
+    phone: '01 462 9120',
+    intro: 'Printed on edible icing by our bakers and placed on your celebration cake, sized to fit.',
+    shops: ['South City Business Park, Tallaght D24'],
+    hours: 'Click & collect Mon–Fri 10am–3:30pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    // Their celebration cakes: 10" round, 12"/14"/16" square. Printed image is their own €6 add-on price.
+    products: {
+      round:  [10],
+      square: [12, 14, 16],
+      rect:   [],
+      cupcake: null,
+      cookie: null
+    },
+    prices: { round: { 10:6.00 }, square: { 12:6.00, 14:6.00, 16:6.00 }, perSheet: 6.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
