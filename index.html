@@ -317,6 +317,37 @@ var BAKERIES = {
     prices: { round: { 8:6.50 }, square: { 12:12.00, 14:15.00 }, rect: { '10x9':13.00 }, perSheet: 13.00 }
   },
 
+  // Pettitt's SuperValu (family group since 1946, MD Cormac Pettitt; 6 stores: St Aidan's Wexford, Enniscorthy, Gorey, Arklow, Athy, Bray).
+  // Celebration cakes ordered online on pettitts.ordu.io (hosted ordering, 4 days' notice online), in store or by phone.
+  // Scratch bakeries at St Aidan's, Gorey, Arklow and Bray. Sizes and topper prices are our guess (not published). Delivery EUR 5 within 15km.
+  pettitts: {
+    name: "Pettitt's Bakery",
+    tagline: "Pettitt's SuperValu · handcrafted celebration cakes",
+    logoUrl: 'logos/pettitts.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://pettitts.ordu.io/product/customise/34',
+    colors: { primary:'#1d3a2b', accent:'#c8102e', background:'#f7f5ef', surface:'#ffffff', text:'#1f2a22', muted:'#6b7268' },
+    googleFonts: ['Playfair Display'],
+    fonts:  { heading:"'Playfair Display',serif", body:"'Lato',sans-serif" },
+    address: "St Aidan's Shopping Centre, Wexford Y35 XC42",
+    phone: '053 912 4055',
+    intro: 'Your own photo and message, printed on edible icing by our bakers and placed on your celebration cake, sized to fit.',
+    delivery: 'Local delivery within 15km of your store (+€5)',
+    shops: ["Collect from St Aidan's, Wexford", 'Collect from Gorey', 'Collect from Enniscorthy', 'Collect from Arklow', 'Collect from Athy', 'Collect from Bray'],
+    hours: 'Order online at least 4 days ahead · collect from any of our 6 stores',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 4, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [8, 10],
+      square: [10, 12],
+      rect:   [[14, 10]],
+      cupcake:{ diameterIn: 2, quantities: [6, 12] },
+      cookie: null
+    },
+    prices: { round: { 8:6.00, 10:7.00 }, square: { 10:7.00, 12:8.00 }, rect: { '14x10':8.00 }, cupcake: { 6:6.00, 12:10.00 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
