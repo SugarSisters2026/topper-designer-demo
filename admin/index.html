@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/config.js"></script>
+<title>Admin · Toppers Designer</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f4f7;color:#222}
+.box{max-width:1100px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}
+.card{background:#fff;border:1px solid #e3dde6;border-radius:12px;padding:16px;margin:14px 0}
+input{font:inherit;padding:9px 11px;border:2px solid #ddd;border-radius:8px}
+button{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:8px;background:#c2185b;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #eee;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#777}
+.st{font-weight:700;border-radius:10px;padding:2px 8px;font-size:12px}
+.active{background:#e8f5e9;color:#1b5e20}.pending{background:#eee;color:#555}.paused{background:#fff4e5;color:#8a4b00}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{background:#fff;border:1px solid #e3dde6;border-radius:12px;padding:12px 16px;min-width:150px}
+.kpi b{display:block;font-size:26px}
+.err{color:#c0392b}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Toppers Designer · admin</h1>
+  <div class="card" id="login"><input type="password" id="pw" placeholder="Admin password"> <button id="go">Open</button> <span class="err" id="err"></span></div>
+  <div id="out" hidden>
+    <div class="kpi" id="kpi"></div>
+    <div class="card"><table><thead><tr><th>Bakery</th><th>Link</th><th>Email</th><th>Status</th><th>Signed up</th><th>Orders</th><th>Last order</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p id="mode" style="color:#777;font-size:13px"></p>
+  </div>
+</div>
+<script>
+(function(){
+var API = window.TD_API_URL || '';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function d(s){ return s ? new Date(s).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' }) : ''; }
+function load(pw){
+  if (!API){ $('err').textContent = 'The server is not switched on yet.'; return; }
+  fetch(API + '/api/admin', { headers:{ 'X-Admin': pw } }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Error'); return j; }); })
+    .then(function(j){
+      sessionStorage.setItem('td_admin', pw); $('login').hidden = true; $('out').hidden = false;
+      var act = j.bakeries.filter(function(b){ return b.status === 'active'; }).length;
+      $('kpi').innerHTML = '<div><b>' + act + '</b>live bakeries</div><div><b>€' + (act * 50) + '</b>a month</div><div><b>' + j.bakeries.reduce(function(a, b){ return a + b.orders; }, 0) + '</b>orders in total</div>';
+      $('rows').innerHTML = j.bakeries.map(function(b){
+        return '<tr><td><b>' + esc(b.name) + '</b></td><td><a href="/' + esc(b.slug) + '" target="_blank">/' + esc(b.slug) + '</a></td><td><a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></td>' +
+          '<td><span class="st ' + esc(b.status) + '">' + esc(b.status) + '</span></td><td>' + d(b.created_at) + '</td><td>' + b.orders + '</td><td>' + d(b.last_order) + '</td></tr>';
+      }).join('') || '<tr><td colspan="7">No bakeries yet.</td></tr>';
+      $('mode').textContent = j.stripe ? 'Card payments: on (Stripe).' : 'Card payments: OFF (test mode, bakeries go live without paying).';
+    }).catch(function(e){ $('err').textContent = e.message; });
+}
+$('go').onclick = function(){ load($('pw').value); };
+$('pw').onkeydown = function(e){ if (e.key === 'Enter') load($('pw').value); };
+if (sessionStorage.getItem('td_admin')) load(sessionStorage.getItem('td_admin'));
+})();
+</script>
+</body>
+</html>

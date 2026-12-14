@@ -1,0 +1,63 @@
+# Puts the Toppers Designer server (server/) live on Cloudflare.
+# Runs by itself when server/ changes, or from the Actions tab: "Deploy server" > "Run workflow".
+# Needs repo secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID; optional: STRIPE_SECRET_KEY, ADMIN_PASSWORD.
+name: Deploy server
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: deploy-server
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the Cloudflare secrets are there
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions"; exit 1; fi
+      - name: Install wrangler
+        run: npm i -g wrangler@4
+      - name: Create the database and file store (first time only)
+        working-directory: server
+        run: |
+          D1_ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="toppers") | .uuid' | head -1)
+          if [ -z "$D1_ID" ]; then wrangler d1 create toppers; D1_ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="toppers") | .uuid' | head -1); fi
+          KV_ID=$(wrangler kv namespace list | jq -r '.[] | select(.title=="toppers-files") | .id' | head -1)
+          if [ -z "$KV_ID" ]; then wrangler kv namespace create toppers-files; KV_ID=$(wrangler kv namespace list | jq -r '.[] | select(.title=="toppers-files") | .id' | head -1); fi
+          echo "D1 $D1_ID  KV $KV_ID"
+          test -n "$D1_ID" && test -n "$KV_ID"
+          sed -i "s/__D1_ID__/$D1_ID/; s/__KV_ID__/$KV_ID/" wrangler.toml
+          wrangler d1 execute toppers --remote --file schema.sql -y
+      - name: Deploy
+        working-directory: server
+        run: |
+          wrangler deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Server address: $URL"
+          echo "URL=$URL" >> $GITHUB_ENV
+      - name: Pass on the Stripe key and admin password
+        working-directory: server
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          if [ -n "$STRIPE_SECRET_KEY" ]; then printf '%s' "$STRIPE_SECRET_KEY" | wrangler secret put STRIPE_SECRET_KEY; fi
+          if [ -n "$ADMIN_PASSWORD" ]; then printf '%s' "$ADMIN_PASSWORD" | wrangler secret put ADMIN_PASSWORD; fi
+      - name: Point the website at the server
+        run: |
+          test -n "$URL" || exit 0
+          NEW="window.TD_API_URL = '$URL';"
+          if ! grep -qF "$NEW" config.js; then
+            sed -i "s#^window.TD_API_URL = .*#$NEW#" config.js
+            git config user.name "toppers-deploy"; git config user.email "actions@users.noreply.github.com"
+            git commit -am "Point the site at the server ($URL)" && git push
+          fi

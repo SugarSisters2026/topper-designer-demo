@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/config.js"></script>
+<title>Topper orders · Toppers Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--pri:#7a3b1d;--acc:#c9922a;--ink:#2a2230;--mut:#76687d;--bd:#e6dfe9;--bg:#faf7fb}
+body{margin:0;font-family:Lato,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit}button{cursor:pointer}
+.top{background:var(--pri);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{height:40px;background:#fff;border-radius:6px;padding:2px 6px}
+.top b{font-family:'Playfair Display',serif;font-size:20px}
+.top .sp{flex:1}
+.top button,.top a{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:18px;padding:6px 12px;font-weight:700;font-size:13px;text-decoration:none}
+.box{max-width:960px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h1{font-family:'Playfair Display',serif;font-size:24px;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.fld{margin-bottom:12px}.fld label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.fld input{width:100%;border:2px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:16px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:900;font-size:15px;background:var(--pri);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--bd)}
+.err{color:#c0392b;font-size:14px;margin-top:8px;min-height:1em}
+.banner{border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:15px;line-height:1.5}
+.banner.ok{background:#e8f5e9;color:#1b5e20}.banner.warn{background:#fff4e5;color:#8a4b00}
+.link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link code{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:15px}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--bd);background:#fff;border-radius:18px;padding:6px 14px;font-weight:700;font-size:14px}
+.tabs button.a{background:var(--pri);border-color:var(--pri);color:#fff}
+.ord{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.oh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.oh b{font-size:17px}
+.cust{font-size:14px;margin:4px 0 8px;line-height:1.5}
+.it{display:flex;gap:14px;border-top:1px solid var(--bd);padding-top:12px;margin-top:10px;flex-wrap:wrap}
+.it>img{width:110px;height:110px;object-fit:contain;background:var(--bg);border-radius:10px}
+.it .d{flex:1;min-width:200px;font-size:14px;line-height:1.55}
+.it .d b{font-size:15px}
+.bt{display:flex;flex-direction:column;gap:6px;min-width:190px}
+.bt button,.bt a{border:2px solid var(--bd);background:#fff;border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;color:var(--ink);text-align:center;text-decoration:none}
+.bt .pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.bt .done{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
+.view{width:100%;margin-top:8px}.view img{max-width:100%;max-height:520px;display:block;margin:0 auto;border:1px solid var(--bd)}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.ok{color:#2e7d32;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><img id="logo" hidden alt=""><b id="bname">Topper orders</b><span class="sp"></span>
+  <span id="topBtns" hidden><a id="myPage" target="_blank">My page</a> <a href="/signup/?edit=1">Edit my page</a> <button id="billBtn">Billing</button> <button id="outBtn">Log out</button></span></div>
+<div class="box">
+
+  <div class="card" id="loginCard" hidden style="max-width:420px;margin:30px auto">
+    <h1>Staff login</h1>
+    <p class="mut">Log in to see your topper orders and print files.</p>
+    <div class="fld"><label for="em">Email</label><input id="em" type="email" autocomplete="email"></div>
+    <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="loginBtn" style="width:100%">Log in</button>
+    <div class="err" id="loginErr"></div>
+    <p class="mut" style="margin-top:14px">New bakery? <a href="/signup/">Set up your topper designer</a>.</p>
+  </div>
+
+  <div id="dash" hidden>
+    <div id="banner"></div>
+    <div class="card">
+      <div class="link"><span>Your customers' link:</span><code id="linkTxt"></code><button class="btn sec" id="copyBtn">Copy</button></div>
+      <p class="mut" style="margin:8px 0 0">Put this link on your website, Facebook and Instagram, and in your email signature. Orders appear below as they come in.</p>
+    </div>
+    <div class="oh" style="align-items:center"><h1>Topper orders</h1><span class="mut" id="refresh"></span></div>
+    <div class="tabs" id="tabs"><button data-f="todo" class="a">To print</button><button data-f="done">Printed</button><button data-f="all">All</button></div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var API = window.TD_API_URL || '';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var q = new URLSearchParams(location.search);
+var TOKEN = localStorage.getItem('td_token') || '', ME = null, ORDERS = [], filter = 'todo', open = {};
+function api(path, opt){
+  opt = opt || {}; opt.headers = Object.assign({ Authorization: 'Bearer ' + TOKEN }, opt.headers || {});
+  return fetch(API + path, opt).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if (r.status === 401){ logout(); throw new Error(j.error || 'Please log in again.'); }
+      if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j;
+    });
+  });
+}
+function logout(){ localStorage.removeItem('td_token'); TOKEN = ''; $('dash').hidden = true; $('topBtns').hidden = true; $('loginCard').hidden = false; }
+$('outBtn').onclick = logout;
+
+if (!API){ $('loginCard').hidden = false; $('loginErr').textContent = 'Staff login switches on soon.'; return; }
+
+$('loginBtn').onclick = function(){
+  $('loginErr').textContent = '';
+  fetch(API + '/api/login', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ email: $('em').value, password: $('pw').value }) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Could not log in'); return j; }); })
+    .then(function(j){ TOKEN = j.token; localStorage.setItem('td_token', TOKEN); start(); })
+    .catch(function(e){ $('loginErr').textContent = e.message; });
+};
+$('pw').onkeydown = function(e){ if (e.key === 'Enter') $('loginBtn').click(); };
+
+function start(){
+  $('loginCard').hidden = true;
+  var sid = q.get('session_id');
+  var p = sid ? fetch(API + '/api/activate', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ session_id: sid }) })
+      .then(function(r){ return r.json(); }).then(function(j){ if (j.token){ TOKEN = j.token; localStorage.setItem('td_token', TOKEN); } history.replaceState(null, '', '/staff/?welcome=1'); })
+    : Promise.resolve();
+  p.then(function(){ return api('/api/me'); }).then(function(me){
+    ME = me; var c = me.config;
+    document.documentElement.style.setProperty('--pri', c.colors.primary);
+    $('bname').textContent = c.name + ' · topper orders';
+    if (c.logoUrl){ $('logo').src = c.logoUrl; $('logo').hidden = false; }
+    var link = location.origin + '/' + me.slug;
+    $('linkTxt').textContent = link.replace(/^https?:\/\//, ''); $('myPage').href = link;
+    $('billBtn').hidden = !me.paid;
+    $('topBtns').hidden = false; $('dash').hidden = false;
+    var b = '';
+    if (me.status === 'active' && q.get('welcome')) b = '<div class="banner ok"><b>You\'re live!</b> Your topper designer is ready at the link below. Share it with your customers.</div>';
+    else if (q.get('saved')) b = '<div class="banner ok">Your changes are saved. Your page updates for customers within a minute.</div>';
+    else if (me.status === 'pending') b = '<div class="banner warn">Your page isn\'t live yet because the card payment wasn\'t finished. <button class="btn" id="payBtn" style="margin-left:8px">Pay €50/month and go live</button></div>';
+    else if (me.status === 'paused') b = '<div class="banner warn">Your page is paused because the subscription payment didn\'t go through. <button class="btn" id="payBtn" style="margin-left:8px">Update payment</button></div>';
+    $('banner').innerHTML = b;
+    if ($('payBtn')) $('payBtn').onclick = function(){ api(me.paid ? '/api/billing' : '/api/pay', { method:'POST' }).then(function(j){ location.href = j.url; }).catch(function(e){ alert(e.message); }); };
+    load(); setInterval(load, 60000);
+  }).catch(function(e){ if (TOKEN) $('loginErr').textContent = e.message; $('loginCard').hidden = !!TOKEN; });
+}
+$('billBtn').onclick = function(){ api('/api/billing', { method:'POST' }).then(function(j){ location.href = j.url; }).catch(function(e){ alert(e.message); }); };
+$('copyBtn').onclick = function(){ navigator.clipboard.writeText('https://' + $('linkTxt').textContent).then(function(){ $('copyBtn').textContent = 'Copied'; setTimeout(function(){ $('copyBtn').textContent = 'Copy'; }, 1500); }); };
+document.querySelectorAll('#tabs button').forEach(function(b){ b.onclick = function(){ filter = b.dataset.f; document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('a', x === b); }); render(); }; });
+
+function load(){
+  api('/api/orders').then(function(j){ ORDERS = j.orders; render(); $('refresh').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }).catch(function(){});
+}
+function fileUrl(o, name, dl){ return API + '/api/file/' + o.id + '/' + name + '?t=' + encodeURIComponent(TOKEN) + (dl ? '&dl=' + encodeURIComponent(dl) : ''); }
+function isDel(s){ return ME && ME.config.delivery && s === ME.config.delivery; }
+function render(){
+  var html = '';
+  ORDERS.forEach(function(o){
+    var items = o.items.map(function(it, i){ return { it: it, i: i }; }).filter(function(x){ return filter === 'all' || (filter === 'done') === !!x.it.printed; });
+    if (!items.length) return;
+    var c = o.customer, when = c.date ? new Date(c.date + 'T12:00').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' }) : '';
+    html += '<div class="ord"><div class="oh"><b>Order #' + o.no + '</b><span class="mut">' + new Date(o.created).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' · €' + (+o.total).toFixed(2) + '</span></div>' +
+      '<div class="cust">' + esc(c.name || 'Customer') + ' · <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.phone ? ' · <a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : '') +
+      '<br>' + (isDel(c.shop) ? 'Deliver to: <b>' + esc(c.addr || 'see customer') + '</b>' : 'Collect: <b>' + esc(String(c.shop || '').replace(/^Collect from /, '') || 'shop') + '</b>') + (when ? ', <b>' + when + '</b>' : '') + '</div>';
+    items.forEach(function(x){
+      var it = x.it, k = o.id + '-' + x.i, has = function(f){ return it.files.indexOf(f) >= 0; };
+      var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
+      html += '<div class="it">' + (has('thumb') ? '<img src="' + fileUrl(o, 'thumb_' + x.i) + '" alt="Design" loading="lazy">' : '') +
+        '<div class="d"><b>' + esc(it.cake) + '</b><br>Topper: ' + esc(it.topper) + '<br>Print on: ' + esc(it.sheets) + (txt ? '<br>Text: ' + txt : '') +
+        (it.notes ? '<br>Note: ' + esc(it.notes) : '') + '<br>Ref ' + esc(it.ref) + ' · €' + (+it.price).toFixed(2) +
+        (it.printed ? '<br><span class="ok">✓ Printed ' + new Date(it.printed).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + '</span>' : '') + '</div>' +
+        '<div class="bt">' + (has('pdf') ? '<a class="pri" href="' + fileUrl(o, 'pdf_' + x.i, 'order-' + o.no + '-' + it.ref + '-print.pdf') + '">Download print file (PDF)</a>' : '') +
+        (has('print') ? '<button data-v="print_' + x.i + '" data-k="' + k + '">View print image</button>' : '') +
+        (has('photo') ? '<a href="' + fileUrl(o, 'photo_' + x.i) + '" target="_blank">Customer\'s original photo</a>' : '') +
+        '<button data-p="' + k + '"' + (it.printed ? ' class="done">✓ Printed (undo)' : '>Mark printed') + '</button></div>' +
+        '<div class="view" id="v-' + k + '"' + (open[k] ? '' : ' hidden') + '>' + (open[k] ? '<img src="' + fileUrl(o, open[k]) + '" alt="Print image">' : '') + '</div></div>';
+    });
+    html += '</div>';
+  });
+  $('list').innerHTML = html || '<div class="empty">' + (ORDERS.length ? 'Nothing here.' : 'No orders yet. When a customer orders a topper, it appears here with its print file.') + '</div>';
+  $('list').querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.k; open[k] = open[k] ? null : b.dataset.v; render(); }; });
+  $('list').querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){
+    var p = b.dataset.p.split('-'), o = ORDERS.filter(function(x){ return x.id === +p[0]; })[0], it = o.items[+p[1]];
+    api('/api/orders/' + o.id + '/printed', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ item: +p[1], printed: !it.printed }) })
+      .then(function(j){ it.printed = j.printed; render(); }).catch(function(e){ alert(e.message); });
+  }; });
+}
+
+if (TOKEN || q.get('session_id')) start(); else $('loginCard').hidden = false;
+})();
+</script>
+</body>
+</html>

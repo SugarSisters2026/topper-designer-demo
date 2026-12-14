@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/config.js"></script>
+<title>Set up your cake topper designer · Toppers Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--pri:#c2185b;--ink:#2a2230;--mut:#76687d;--bd:#e6dfe9;--bg:#faf7fb}
+body{margin:0;font-family:Lato,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.top{background:#fff;border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top b{font-family:'Playfair Display',serif;font-size:20px}
+.top span{color:var(--mut);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(340px,480px) 1fr;gap:0;height:calc(100vh - 57px)}
+.form{overflow:auto;padding:20px 22px 40px;background:#fff;border-right:1px solid var(--bd)}
+.prev{display:flex;flex-direction:column;padding:14px;gap:10px;min-height:0}
+.prevBar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.prevBar .seg{margin-left:auto;display:flex;background:#fff;border:1px solid var(--bd);border-radius:20px;padding:3px}
+.prevBar .seg button{border:0;background:none;padding:5px 12px;border-radius:16px;font-weight:700;color:var(--mut);font-size:13px}
+.prevBar .seg button.a{background:var(--pri);color:#fff}
+.frameBox{flex:1;display:flex;justify-content:center;min-height:0}
+iframe{border:1px solid var(--bd);border-radius:14px;background:#fff;width:100%;height:100%;box-shadow:0 6px 30px rgba(60,20,60,.08)}
+.frameBox.phone iframe{width:390px;max-width:100%}
+.steps{display:flex;gap:4px;margin-bottom:18px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--bd)}
+.steps i.a{background:var(--pri)}
+h1{font-family:'Playfair Display',serif;font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:14px;line-height:1.5}
+.pg{display:none}.pg.a{display:block}
+.fld{margin-bottom:14px}
+.fld>label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.fld small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=url],input[type=number],select,textarea{width:100%;border:2px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+textarea{min-height:60px;resize:vertical}
+.slug{display:flex;align-items:center;border:2px solid var(--bd);border-radius:10px;background:#f4f0f5;overflow:hidden}
+.slug span{padding:0 4px 0 11px;color:var(--mut);font-size:15px;white-space:nowrap}
+.slug input{border:0!important;border-radius:0!important;padding-left:0!important;background:#fff}
+.ok{color:#2b8a3e}.bad{color:#c0392b}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--mut);font-size:14px}
+.drop img{max-height:70px;max-width:100%;display:block;margin:0 auto 8px}
+.drop input{display:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;align-items:center;gap:8px;border:2px solid var(--bd);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700}
+.col input{width:34px;height:30px;border:0;padding:0;background:none}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.pal button{border:2px solid var(--bd);background:#fff;border-radius:18px;padding:3px 8px 3px 4px;font-size:12px;display:flex;align-items:center;gap:5px}
+.pal button i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.prod{border:2px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.prod.on{border-color:var(--pri)}
+.prod>label{display:flex;align-items:center;gap:8px;font-weight:900}
+.prod .body{display:none;margin-top:10px}
+.prod.on .body{display:block}
+.szr{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:14px}
+.szr input{width:auto!important;padding:6px 8px!important}
+.szr .w{width:70px!important}.szr .p{width:84px!important}
+.szr button{border:0;background:none;color:#c0392b;font-size:18px;line-height:1;padding:0 4px}
+.add{border:1px dashed var(--pri);background:none;color:var(--pri);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px}
+.shop{display:flex;gap:6px;margin-bottom:6px}
+.shop button{border:0;background:none;color:#c0392b;font-size:18px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0}
+.nav{display:flex;gap:8px;margin-top:22px}
+.btn{flex:1;border:0;border-radius:10px;padding:12px 16px;font-weight:900;font-size:15px;background:var(--pri);color:#fff}
+.btn.sec{flex:0 0 auto;background:#fff;color:var(--ink);border:2px solid var(--bd)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:#c0392b;font-size:13px;margin-top:8px;min-height:1em}
+.sum{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.price{display:flex;align-items:baseline;gap:6px;margin:14px 0 4px}
+.price b{font-size:32px;font-family:'Playfair Display',serif}
+.note{background:#eef5ff;color:#1d4b8f;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
+.mobPrev{display:none}
+@media (max-width:820px){
+  .wrap{display:block;height:auto}
+  .form{border-right:0}
+  .prev{display:none;position:fixed;inset:0;background:var(--bg);z-index:5}
+  .prev.open{display:flex}
+  .mobPrev{display:block;position:fixed;right:14px;bottom:14px;z-index:4;border:0;border-radius:24px;padding:12px 18px;background:var(--ink);color:#fff;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  .prevBar .seg{display:none}
+  .top span{display:none}
+  .form{padding-bottom:90px}
+  .prevBar small{display:none}
+  .closePrev{margin-left:auto}
+}
+.closePrev{display:none;border:0;background:var(--ink);color:#fff;border-radius:16px;padding:6px 12px;font-weight:700}
+@media (max-width:820px){.closePrev{display:block}}
+</style>
+</head>
+<body>
+<div class="top"><b>Toppers Designer</b><span>Photo cake toppers for your bakery · €50 a month</span></div>
+<div class="wrap">
+<div class="form">
+  <div class="steps" id="steps"></div>
+
+  <!-- 1. bakery -->
+  <section class="pg a" data-t="Your bakery">
+    <h1>Set up your topper designer</h1>
+    <p class="sub">Your customers design a photo topper sized to fit their cake, and you print it in store. Fill this in and watch your page build as you go. It takes about 10 minutes.</p>
+    <div class="fld"><label for="name">Bakery name</label><input type="text" id="name" placeholder="e.g. Rosie's Bakery" maxlength="60"></div>
+    <div class="fld"><label for="slug">Your link</label>
+      <div class="slug"><span>toppersdesigner.ie/</span><input type="text" id="slug" maxlength="40" placeholder="rosies-bakery"></div>
+      <small id="slugMsg">Put this link on your website, Facebook or Instagram.</small></div>
+    <div class="fld"><label for="tagline">Short line under your name <span style="font-weight:400;color:var(--mut)">(optional)</span></label><input type="text" id="tagline" placeholder="e.g. Baking in Galway since 1982" maxlength="80"></div>
+    <div class="fld"><label for="website">Your website <span style="font-weight:400;color:var(--mut)">(optional, for the "Back to website" link)</span></label><input type="url" id="website" placeholder="https://"></div>
+    <div class="cols">
+      <div class="fld"><label for="phone">Phone</label><input type="tel" id="phone"></div>
+      <div class="fld"><label for="hours">Opening hours</label><input type="text" id="hours" placeholder="Mon–Sat 8am–6pm"></div>
+    </div>
+    <div class="fld"><label for="address">Address</label><input type="text" id="address"></div>
+  </section>
+
+  <!-- 2. look -->
+  <section class="pg" data-t="Logo and colours">
+    <h1>Logo and colours</h1>
+    <p class="sub">Make the page look like your own website.</p>
+    <div class="fld"><label>Logo</label>
+      <label class="drop" id="logoDrop"><img id="logoImg" hidden><span id="logoTxt">Tap to upload your logo (PNG or JPG)</span><input type="file" id="logoIn" accept="image/*"></label>
+      <label class="chk"><input type="checkbox" id="logoOnly"> My logo already shows the bakery name (hide the typed name)</label>
+      <label class="chk"><input type="checkbox" id="logoBox"> Put the logo on a white panel (for dark headers)</label>
+    </div>
+    <div class="fld"><label>Colours</label>
+      <div class="pal" id="pal"></div>
+      <div class="cols">
+        <label class="col"><input type="color" id="cPri" value="#7a3b1d"> Main colour</label>
+        <label class="col"><input type="color" id="cAcc" value="#c9922a"> Second colour</label>
+        <label class="col"><input type="color" id="cBg" value="#fbf6ee"> Background</label>
+        <label class="col"><input type="color" id="cTx" value="#3d1f0a"> Text</label>
+      </div>
+      <small id="palHint">Upload a logo and we'll suggest colours from it.</small>
+    </div>
+    <div class="cols">
+      <div class="fld"><label for="fHead">Heading font</label><select id="fHead"></select></div>
+      <div class="fld"><label for="fBody">Text font</label><select id="fBody"></select></div>
+    </div>
+    <div class="fld"><label for="intro">Welcome line <span style="font-weight:400;color:var(--mut)">(optional)</span></label><textarea id="intro" maxlength="200" placeholder="Your own photo and message, printed on edible icing by our bakers and placed on your cake, sized to fit."></textarea></div>
+  </section>
+
+  <!-- 3. products -->
+  <section class="pg" data-t="Cakes and prices">
+    <h1>Cakes, sizes and prices</h1>
+    <p class="sub">Tick what you sell and set the price of the printed topper for each size. Sizes are in inches.</p>
+    <div id="prods"></div>
+    <div class="fld"><label for="sheet">Edible sheet size you print on</label><select id="sheet"><option value="A4">A4</option><option value="A3">A3</option></select>
+      <small>Bigger cakes get one centred topper that fits on one sheet.</small></div>
+  </section>
+
+  <!-- 4. collection -->
+  <section class="pg" data-t="Collection">
+    <h1>Collection and delivery</h1>
+    <p class="sub">Customers pick where to collect. Add each shop.</p>
+    <div class="fld"><label>Shops</label><div id="shops"></div><button class="add" id="addShop" type="button">+ Add a shop</button></div>
+    <label class="chk"><input type="checkbox" id="delOn"> We also deliver</label>
+    <div class="fld" id="delWrap" hidden><label for="delTxt">Delivery details shown to customers</label><input type="text" id="delTxt" placeholder="Local delivery within 10km (+€5)"></div>
+    <div class="fld"><label for="lead">Days' notice you need</label><input type="number" id="lead" min="0" max="30" value="2" style="width:100px"></div>
+  </section>
+
+  <!-- 5. account + pay -->
+  <section class="pg" data-t="Go live">
+    <h1>Go live</h1>
+    <p class="sub">Create your login for the staff order screen, then pay by card to switch your page on.</p>
+    <div class="fld"><label for="email">Email for orders and login</label><input type="email" id="email" autocomplete="email"></div>
+    <div class="fld"><label for="pw">Choose a password</label><input type="password" id="pw" autocomplete="new-password" minlength="8"><small>At least 8 characters.</small></div>
+    <div class="sum" id="sum"></div>
+    <div class="price"><b>€50</b><span>a month · cancel any time · set-up included</span></div>
+    <label class="chk"><input type="checkbox" id="terms"> I agree to the terms of service</label>
+    <div class="note" id="liveNote" hidden></div>
+  </section>
+
+  <div class="err" id="err"></div>
+  <div class="nav"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="next" type="button">Next</button></div>
+</div>
+
+<div class="prev" id="prev">
+  <div class="prevBar"><b>Live preview</b> <small>· this is what your customers will see</small>
+    <div class="seg"><button id="vPc" class="a">Computer</button><button id="vPh">Phone</button></div>
+    <button class="closePrev" id="closePrev">Back to setup</button></div>
+  <div class="frameBox" id="frameBox"><iframe id="frame" title="Preview of your topper designer"></iframe></div>
+</div>
+</div>
+<button class="mobPrev" id="mobPrev">See my page</button>
+
+<script>
+(function(){
+'use strict';
+var API = window.TD_API_URL || '';   // signup/orders server (set in /config.js); empty = demo, nothing is sent
+var TAKEN = ['signup','staff','admin','api','logos','index','demo','mannings','oconnors','pettitts','molloys','happyfamily','kcpeaches','rollingdonut','royale','valerie','bread41','www'];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+var FONTS = [
+  ['Playfair Display', "'Playfair Display',serif"], ['Lato', "'Lato',sans-serif"], ['Montserrat', "'Montserrat',sans-serif"],
+  ['Poppins', "'Poppins',sans-serif"], ['Open Sans', "'Open Sans',sans-serif"], ['Cormorant Garamond', "'Cormorant Garamond',serif"],
+  ['Libre Baskerville', "'Libre Baskerville',serif"], ['Josefin Sans', "'Josefin Sans',sans-serif"], ['Abril Fatface', "'Abril Fatface',serif"],
+  ['Pacifico', "'Pacifico',cursive"], ['Lobster', "'Lobster',cursive"], ['Dancing Script', "'Dancing Script',cursive"], ['Righteous', "'Righteous',sans-serif"]
+];
+var BUILTIN = ['Playfair Display','Lato','Pacifico','Lobster','Dancing Script','Righteous'];
+FONTS.forEach(function(f, i){
+  $('fHead').insertAdjacentHTML('beforeend', '<option value="' + i + '">' + f[0] + '</option>');
+  $('fBody').insertAdjacentHTML('beforeend', '<option value="' + i + '">' + f[0] + '</option>');
+});
+$('fHead').value = 0; $('fBody').value = 1;
+
+var PRESETS = [
+  ['Chocolate', '#7a3b1d', '#c9922a', '#fbf6ee', '#3d1f0a'],
+  ['Raspberry', '#c2185b', '#26a69a', '#fff5f8', '#3a2330'],
+  ['Navy',      '#1f3a5f', '#c9a227', '#f6f7fa', '#1b2433'],
+  ['Forest',    '#1d3a2b', '#c8102e', '#f7f5ef', '#1f2a22'],
+  ['Lavender',  '#6a4c93', '#f4a261', '#faf7fd', '#2e2540'],
+  ['Charcoal',  '#222222', '#d4a373', '#fafafa', '#222222']
+];
+function palButtons(list, label){
+  $('pal').innerHTML = list.map(function(p, i){
+    return '<button type="button" data-i="' + i + '"><i style="background:' + p[1] + '"></i><i style="background:' + p[2] + '"></i>' + esc(p[0]) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call($('pal').children, function(b){
+    b.onclick = function(){ var p = list[+b.dataset.i]; $('cPri').value = p[1]; $('cAcc').value = p[2]; $('cBg').value = p[3]; $('cTx').value = p[4]; changed(); };
+  });
+}
+palButtons(PRESETS);
+
+// ---------- products ----------
+var PRODUCTS = [
+  { id:'round',   n:'Round cakes',     kind:'size', def:[[6,6.5],[8,7.5],[10,8.5],[12,8.5]] },
+  { id:'square',  n:'Square cakes',    kind:'size', def:[[8,7.5],[10,8.5],[12,8.5]] },
+  { id:'rect',    n:'Rectangle cakes', kind:'rect', def:[[12,8,9.5],[14,10,9.5],[16,12,10.5]] },
+  { id:'cupcake', n:'Cupcakes',        kind:'qty',  def:[[6,6],[12,9],[24,16]], dia:2 },
+  { id:'cookie',  n:'Cookies',         kind:'qty',  def:[[6,6.5],[12,10]], dia:3 }
+];
+var P = {};
+PRODUCTS.forEach(function(pr){ P[pr.id] = { on: pr.id === 'round' || pr.id === 'cupcake', rows: pr.def.map(function(r){ return r.slice(); }) }; });
+function buildProds(){
+  $('prods').innerHTML = '';
+  PRODUCTS.forEach(function(pr){
+    var st = P[pr.id], box = document.createElement('div');
+    box.className = 'prod' + (st.on ? ' on' : '');
+    var h = '<label><input type="checkbox"' + (st.on ? ' checked' : '') + '> ' + pr.n + '</label><div class="body">';
+    st.rows.forEach(function(r, i){
+      h += '<div class="szr" data-i="' + i + '">';
+      if (pr.kind === 'size') h += '<input class="w" type="number" min="2" max="18" step="1" value="' + r[0] + '"> inch';
+      if (pr.kind === 'rect') h += '<input class="w" type="number" min="4" max="18" value="' + r[0] + '"> × <input class="w" type="number" min="4" max="18" value="' + r[1] + '"> inch';
+      if (pr.kind === 'qty')  h += 'Box of <input class="w" type="number" min="1" max="96" value="' + r[0] + '">';
+      h += ' &nbsp;€<input class="p" type="number" min="0" step="0.5" value="' + r[r.length - 1] + '"><button type="button" title="Remove">×</button></div>';
+    });
+    if (pr.kind === 'qty') h += '<div class="szr">Each one about <input class="w dia" type="number" min="1" max="5" step="0.25" value="' + pr.dia + '"> inch across</div>';
+    h += '<button class="add" type="button">+ Add a size</button></div>';
+    box.innerHTML = h;
+    box.querySelector('label input').onchange = function(e){ st.on = e.target.checked; buildProds(); changed(); };
+    box.querySelectorAll('.szr[data-i]').forEach(function(row){
+      var i = +row.dataset.i, ins = row.querySelectorAll('input');
+      ins.forEach(function(inp, k){ inp.oninput = function(){ st.rows[i][k] = parseFloat(inp.value) || 0; changed(); }; });
+      row.querySelector('button').onclick = function(){ st.rows.splice(i, 1); buildProds(); changed(); };
+    });
+    var dia = box.querySelector('.dia'); if (dia) dia.oninput = function(){ pr.dia = parseFloat(dia.value) || pr.dia; changed(); };
+    box.querySelector('.add').onclick = function(){ var last = st.rows[st.rows.length - 1] || pr.def[0]; st.rows.push(last.slice()); buildProds(); changed(); };
+    $('prods').appendChild(box);
+  });
+}
+buildProds();
+
+// ---------- shops ----------
+var SHOPS = [''];
+function buildShops(){
+  $('shops').innerHTML = '';
+  SHOPS.forEach(function(s, i){
+    var d = document.createElement('div'); d.className = 'shop';
+    d.innerHTML = '<input type="text" placeholder="Shop name or town, e.g. Main Street, Galway" value="' + esc(s) + '">' + (SHOPS.length > 1 ? '<button type="button" title="Remove">×</button>' : '');
+    d.querySelector('input').oninput = function(e){ SHOPS[i] = e.target.value; changed(); };
+    var b = d.querySelector('button'); if (b) b.onclick = function(){ SHOPS.splice(i, 1); buildShops(); changed(); };
+    $('shops').appendChild(d);
+  });
+}
+$('addShop').onclick = function(){ SHOPS.push(''); buildShops(); $('shops').lastChild.querySelector('input').focus(); };
+buildShops();
+$('delOn').onchange = function(){ $('delWrap').hidden = !$('delOn').checked; changed(); };
+
+// ---------- logo + colours from logo ----------
+var LOGO = '';
+$('logoIn').onchange = function(){
+  var f = this.files[0]; if (!f) return;
+  var img = new Image();
+  img.onload = function(){
+    var h = Math.min(240, img.height), w = Math.round(img.width * h / img.height);
+    if (w > 900){ w = 900; h = Math.round(img.height * w / img.width); }
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    LOGO = c.toDataURL('image/png');
+    $('logoImg').src = LOGO; $('logoImg').hidden = false; $('logoTxt').textContent = 'Tap to change logo';
+    var cols = logoColours(c);
+    if (cols.length){
+      var mine = [];
+      if (cols[0]) mine.push(['From your logo', cols[0], cols[1] || cols[0], tint(cols[0], .94), shade(cols[0], .55)]);
+      if (cols[1]) mine.push(['From your logo 2', cols[1], cols[0], tint(cols[1], .94), shade(cols[1], .55)]);
+      palButtons(mine.concat(PRESETS));
+      $('pal').children[0].click();
+      $('logoBox').checked = true;   // logo in its own colours on a header of the same colour would vanish
+      $('palHint').textContent = 'We picked colours from your logo. Tap another set or change any colour.';
+    }
+    changed();
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+};
+function hex(r, g, b){ return '#' + [r, g, b].map(function(v){ return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
+function rgb(h){ return [1, 3, 5].map(function(i){ return parseInt(h.substr(i, 2), 16); }); }
+function tint(h, t){ var c = rgb(h); return hex(c[0] + (255 - c[0]) * t, c[1] + (255 - c[1]) * t, c[2] + (255 - c[2]) * t); }
+function shade(h, t){ var c = rgb(h); return hex(c[0] * (1 - t), c[1] * (1 - t), c[2] * (1 - t)); }
+function mix(a, b, t){ var x = rgb(a), y = rgb(b); return hex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); }
+function logoColours(c){
+  var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, bins = {};
+  for (var i = 0; i < d.length; i += 16){
+    if (d[i + 3] < 200) continue;
+    var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx > 235 && mn > 225) continue;            // white
+    if (mx - mn < 25 && mx > 60) continue;         // greys
+    var k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5);
+    var e = bins[k] || (bins[k] = { n:0, r:0, g:0, b:0 }); e.n++; e.r += r; e.g += g; e.b += b;
+  }
+  var list = Object.keys(bins).map(function(k){ var e = bins[k]; return { n:e.n, c:hex(e.r / e.n, e.g / e.n, e.b / e.n) }; }).sort(function(a, b){ return b.n - a.n; });
+  var out = [];
+  list.forEach(function(x){
+    if (out.length >= 2) return;
+    if (out.every(function(o){ var a = rgb(o), b = rgb(x.c); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 120; })) out.push(x.c);
+  });
+  return out;
+}
+
+// ---------- slug ----------
+var slugTouched = false;
+function slugify(s){ return s.toLowerCase().replace(/['’]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+$('name').addEventListener('input', function(){ if (!slugTouched) $('slug').value = slugify($('name').value); checkSlug(); });
+$('slug').addEventListener('input', function(){ slugTouched = true; $('slug').value = slugify($('slug').value.replace(/ /g, '-')) + ($('slug').value.slice(-1) === '-' ? '-' : ''); checkSlug(); });
+var slugOk = false, slugTimer;
+function checkSlug(){
+  if (EDIT){ slugOk = true; return; }
+  var s = $('slug').value.replace(/-$/, ''), m = $('slugMsg');
+  slugOk = false;
+  if (s.length < 3){ m.className = ''; m.textContent = 'At least 3 letters.'; return; }
+  if (TAKEN.indexOf(s) >= 0){ m.className = 'bad'; m.textContent = 'That link is taken. Try another.'; return; }
+  m.className = 'ok'; m.textContent = 'toppersdesigner.ie/' + s + ' is yours if you want it.'; slugOk = true;
+  if (API){
+    clearTimeout(slugTimer);
+    slugTimer = setTimeout(function(){
+      fetch(API + '/api/slug/' + s).then(function(r){ return r.json(); }).then(function(j){
+        if (s !== $('slug').value.replace(/-$/, '')) return;
+        if (!j.free){ slugOk = false; m.className = 'bad'; m.textContent = 'That link is taken. Try another.'; }
+      }).catch(function(){});
+    }, 400);
+  }
+}
+
+// ---------- build the settings ----------
+function config(){
+  var fh = FONTS[+$('fHead').value], fb = FONTS[+$('fBody').value];
+  var pri = $('cPri').value, bg = $('cBg').value, tx = $('cTx').value;
+  var products = { round:null, square:null, rect:null, cupcake:null, cookie:null }, prices = { perSheet: 8 };
+  PRODUCTS.forEach(function(pr){
+    var st = P[pr.id]; if (!st.on || !st.rows.length) return;
+    var tbl = {};
+    if (pr.kind === 'size'){
+      var sz = [];
+      st.rows.forEach(function(r){ if (r[0] > 0 && sz.indexOf(r[0]) < 0){ sz.push(r[0]); tbl[r[0]] = r[1]; } });
+      products[pr.id] = sz.sort(function(a, b){ return a - b; });
+    } else if (pr.kind === 'rect'){
+      products[pr.id] = st.rows.filter(function(r){ return r[0] > 0 && r[1] > 0; }).map(function(r){ tbl[r[0] + 'x' + r[1]] = r[2]; return [r[0], r[1]]; });
+    } else {
+      var q = [];
+      st.rows.forEach(function(r){ if (r[0] > 0 && q.indexOf(r[0]) < 0){ q.push(r[0]); tbl[r[0]] = r[1]; } });
+      products[pr.id] = { diameterIn: pr.dia, quantities: q.sort(function(a, b){ return a - b; }) };
+    }
+    prices[pr.id] = tbl;
+  });
+  var shops = SHOPS.map(function(s){ return s.trim(); }).filter(Boolean);
+  var del = $('delOn').checked ? ($('delTxt').value.trim() || 'Delivery') : '';
+  if (del) shops = shops.map(function(s){ return 'Collect from ' + s; });
+  var gf = [fh[0], fb[0]].filter(function(f, i, a){ return BUILTIN.indexOf(f) < 0 && a.indexOf(f) === i; });
+  return {
+    name: $('name').value.trim() || 'Your Bakery',
+    tagline: $('tagline').value.trim(),
+    logoUrl: LOGO, logoOnly: !!LOGO && $('logoOnly').checked, logoBox: LOGO && $('logoBox').checked ? '#ffffff' : '',
+    website: $('website').value.trim(),
+    colors: { primary: pri, accent: $('cAcc').value, background: bg, surface: '#ffffff', text: tx, muted: mix(tx, bg, .45) },
+    googleFonts: gf,
+    fonts: { heading: fh[1], body: fb[1] },
+    address: $('address').value.trim(), phone: $('phone').value.trim(), hours: $('hours').value.trim(),
+    intro: $('intro').value.trim(),
+    shops: shops, delivery: del,
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: Math.max(0, parseInt($('lead').value, 10) || 0), sheet: $('sheet').value,
+    edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: $('sheet').value === 'A3' ? 10.5 : 7.5, cutGuides: true,
+    products: products, prices: prices
+  };
+}
+
+// ---------- live preview ----------
+var timer;
+function changed(){ clearTimeout(timer); timer = setTimeout(push, 500); }
+function push(){
+  try { localStorage.setItem('td_preview', JSON.stringify(config())); } catch (e){ $('err').textContent = 'Your logo is too big to preview. Try a smaller image.'; }
+}
+push();
+$('frame').src = '/?bakery=_preview';
+document.querySelectorAll('.form input, .form select, .form textarea').forEach(function(el){ el.addEventListener('input', changed); el.addEventListener('change', changed); });
+$('vPc').onclick = function(){ $('frameBox').classList.remove('phone'); $('vPc').className = 'a'; $('vPh').className = ''; };
+$('vPh').onclick = function(){ $('frameBox').classList.add('phone'); $('vPh').className = 'a'; $('vPc').className = ''; };
+$('mobPrev').onclick = function(){ push(); $('frame').src = '/?bakery=_preview'; $('prev').classList.add('open'); };
+$('closePrev').onclick = function(){ $('prev').classList.remove('open'); };
+
+// ---------- steps ----------
+var pages = document.querySelectorAll('.pg'), cur = 0;
+$('steps').innerHTML = Array.prototype.map.call(pages, function(){ return '<i></i>'; }).join('');
+function show(i){
+  cur = i;
+  pages.forEach(function(p, k){ p.classList.toggle('a', k === i); });
+  Array.prototype.forEach.call($('steps').children, function(s, k){ s.classList.toggle('a', k <= i); });
+  $('back').hidden = i === 0;
+  $('next').textContent = i === pages.length - 1 ? (EDIT ? 'Save changes' : 'Pay €50 and go live') : 'Next: ' + pages[i + 1].dataset.t;
+  $('err').textContent = '';
+  if (i === pages.length - 1) summary();
+  document.querySelector('.form').scrollTop = 0; window.scrollTo(0, 0);
+}
+function check(i){
+  if (i === 0){
+    if (!$('name').value.trim()) return 'Please enter your bakery name.';
+    if (!slugOk) return 'Please choose a free link for your page.';
+  }
+  if (i === 2){
+    var c = config(), any = ['round','square','rect','cupcake','cookie'].some(function(k){ var p = c.products[k]; return p && (Array.isArray(p) ? p.length : p.quantities.length); });
+    if (!any) return 'Tick at least one cake type with a size.';
+  }
+  if (i === 3 && !SHOPS.some(function(s){ return s.trim(); }) && !$('delOn').checked) return 'Add at least one shop, or tick delivery.';
+  if (i === 4){
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) return 'Please enter a valid email.';
+    if ((!EDIT || $('pw').value) && $('pw').value.length < 8) return 'Your password needs at least 8 characters.';
+    if (!$('terms').checked) return 'Please tick to agree to the terms.';
+  }
+  return '';
+}
+function summary(){
+  var c = config(), slug = $('slug').value.replace(/-$/, '');
+  var kinds = PRODUCTS.filter(function(p){ return P[p.id].on; }).map(function(p){ return p.n.toLowerCase(); });
+  $('sum').innerHTML = '<b>' + esc(c.name) + '</b><br>Your link: <b>toppersdesigner.ie/' + esc(slug) + '</b><br>' +
+    'Selling: ' + esc(kinds.join(', ') || 'nothing yet') + '<br>' +
+    'Collection: ' + esc((SHOPS.filter(function(s){ return s.trim(); }).join(', ') || 'none') + (c.delivery ? ' + delivery' : ''));
+}
+$('back').onclick = function(){ if (cur > 0) show(cur - 1); };
+$('next').onclick = function(){
+  var e = check(cur); if (e){ $('err').textContent = e; return; }
+  if (cur < pages.length - 1) return show(cur + 1);
+  goLive();
+};
+show(0);
+
+// ---------- edit mode: a bakery changes its own page (from the staff screen) ----------
+var EDIT = null;
+function saveEdit(){
+  $('next').disabled = true; $('err').textContent = '';
+  fetch(API + '/api/config', { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + localStorage.getItem('td_token') },
+    body: JSON.stringify({ config: config(), password: $('pw').value || undefined }) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Could not save'); return j; }); })
+    .then(function(){ location.href = '/staff/?saved=1'; })
+    .catch(function(e){ $('err').textContent = e.message; $('next').disabled = false; });
+}
+function fill(me){
+  var c = me.config; EDIT = me;
+  slugTouched = true; $('name').value = c.name || ''; $('slug').value = me.slug; $('slug').disabled = true; slugOk = true;
+  $('slugMsg').textContent = 'Your link can\'t be changed.'; $('slugMsg').className = '';
+  ['tagline','website','phone','hours','address','intro'].forEach(function(k){ $(k).value = c[k] || ''; });
+  if (c.logoUrl){ LOGO = c.logoUrl; $('logoImg').src = LOGO; $('logoImg').hidden = false; $('logoTxt').textContent = 'Tap to change logo'; }
+  $('logoOnly').checked = !!c.logoOnly; $('logoBox').checked = !!c.logoBox;
+  $('cPri').value = c.colors.primary; $('cAcc').value = c.colors.accent; $('cBg').value = c.colors.background; $('cTx').value = c.colors.text;
+  FONTS.forEach(function(f, i){ if (f[1] === c.fonts.heading) $('fHead').value = i; if (f[1] === c.fonts.body) $('fBody').value = i; });
+  $('sheet').value = c.sheet || 'A4'; $('lead').value = c.leadTimeDays;
+  PRODUCTS.forEach(function(pr){
+    var v = c.products[pr.id], t = c.prices[pr.id] || {}, st = P[pr.id];
+    st.on = !!v; if (!v) return;
+    if (pr.kind === 'size') st.rows = v.map(function(z){ return [z, t[z]]; });
+    if (pr.kind === 'rect') st.rows = v.map(function(a){ return [a[0], a[1], t[a[0] + 'x' + a[1]]]; });
+    if (pr.kind === 'qty'){ pr.dia = v.diameterIn; st.rows = v.quantities.map(function(q){ return [q, t[q]]; }); }
+  });
+  buildProds();
+  $('delOn').checked = !!c.delivery; $('delWrap').hidden = !c.delivery; $('delTxt').value = c.delivery || '';
+  SHOPS = (c.shops || []).map(function(x){ return c.delivery ? x.replace(/^Collect from /, '') : x; }); if (!SHOPS.length) SHOPS = [''];
+  buildShops();
+  $('email').value = me.email; $('email').disabled = true;
+  $('pw').previousElementSibling.textContent = 'New password (leave empty to keep your current one)';
+  $('terms').checked = true; $('terms').parentNode.hidden = true;
+  document.querySelector('.price').hidden = true;
+  var last = pages[pages.length - 1]; last.dataset.t = 'Save';
+  last.querySelector('h1').textContent = 'Save your changes'; last.querySelector('.sub').textContent = 'Your page updates for customers within a minute.';
+  document.querySelector('.pg h1').textContent = 'Edit your page';
+  push(); show(0);
+}
+if (API && /[?&]edit=1/.test(location.search) && localStorage.getItem('td_token')){
+  fetch(API + '/api/me', { headers:{ Authorization:'Bearer ' + localStorage.getItem('td_token') } })
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(fill)
+    .catch(function(){ location.href = '/staff/'; });
+}
+
+function goLive(){
+  if (EDIT) return saveEdit();
+  var slug = $('slug').value.replace(/-$/, '');
+  if (!API){
+    $('liveNote').hidden = false;
+    $('liveNote').innerHTML = 'This is a preview of the signup. Card payment switches on soon. Your page is saved on this device only; ' +
+      '<a href="/?bakery=_preview" target="_blank">open it full screen</a>.';
+    return;
+  }
+  $('next').disabled = true; $('err').textContent = '';
+  fetch(API + '/api/signup', { method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ slug: slug, email: $('email').value.trim(), password: $('pw').value, config: config() }) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); })
+    .then(function(j){ try { localStorage.setItem('td_token', j.token); } catch (e){} location.href = j.checkoutUrl; })
+    .catch(function(e){ $('err').textContent = e.message; $('next').disabled = false; });
+}
+})();
+</script>
+</body>
+</html>

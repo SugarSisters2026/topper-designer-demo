@@ -1,0 +1,22 @@
+# Cloudflare Worker for toppersdesigner.ie: bakery signup, Stripe subscription, orders and staff login.
+# Deployed by .github/workflows/deploy-server.yml; the two ids below are filled in there.
+name = "toppers-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+SITE = "https://toppersdesigner.ie"
+PRICE_CENTS = "5000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toppers"
+database_id = "__D1_ID__"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "__KV_ID__"
+
+[triggers]
+crons = ["17 4 * * *"]

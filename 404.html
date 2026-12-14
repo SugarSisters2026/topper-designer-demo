@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="UTF-8"><title>Cake Topper Designer</title>
+<script>
+// toppersdesigner.ie/<bakery> -> the designer for that bakery (no page needs making per bakery)
+(function(){
+  var seg = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+  if (/^[a-z0-9-]{3,40}$/.test(seg)) location.replace('/?bakery=' + seg + (location.search ? '&' + location.search.slice(1) : ''));
+})();
+</script></head>
+<body style="font-family:sans-serif;text-align:center;padding:60px 20px">
+<h1>Page not found</h1><p><a href="/">Open the cake topper designer</a></p></body></html>

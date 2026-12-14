@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/config.js"></script>
 <title>Cake Topper Designer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;700;900&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Righteous&family=Pacifico&family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -446,6 +447,7 @@ body.embed .hdr{display:none}
 .fld.err input,.fld.err select{border-color:#c0392b}
 .chk{display:flex;gap:8px;font-size:13px;align-items:flex-start}
 .err-msg{color:#c0392b;font-size:13px;margin-top:8px;display:none}
+#coErr:not(:empty){display:block}
 .done{text-align:center}
 .done .big{font-size:46px}
 .ref{font-family:monospace;font-size:18px;font-weight:700;background:var(--bg);display:inline-block;padding:6px 14px;border-radius:8px;margin:8px 0}
@@ -612,6 +614,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
     <div class="sbox" id="coSum" style="margin-bottom:12px"></div>
     <div class="fld" id="coEmailF"><label for="coEmail">Email address</label><input id="coEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="fld"><label for="coName">Name (optional)</label><input id="coName" autocomplete="name"></div>
+    <div class="fld" id="coPhoneF" hidden><label for="coPhone">Phone (optional)</label><input id="coPhone" type="tel" autocomplete="tel"></div>
     <div class="fld" id="coShopF"><label for="coShop">Collect from</label><select id="coShop"></select></div>
     <div class="fld"><label for="coDate">Collection date</label><input id="coDate" type="date"></div>
     <div class="fld" id="coAddrF" hidden><label for="coAddr">Delivery address and Eircode</label><input id="coAddr" autocomplete="street-address" placeholder="e.g. 12 Main Street, Dublin, D06 X2Y3"></div>
@@ -648,7 +651,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
 <div class="busy" id="busy">Preparing your topper…</div>
 
 <script>
-(function(){
+function __tdStart(){
 'use strict';
 
 // ---------- bakery + branding ----------
@@ -659,6 +662,8 @@ var B = BAKERIES[bakeryId];
 // Settings supplied by the WooCommerce plugin take over from the built-in list
 if (window.CTD_CONFIG && typeof window.CTD_CONFIG === 'object') B = window.CTD_CONFIG;
 var SHOP = !!(B.basket && B.basket.mode === 'shop' && B.basket.addUrl);
+// 'live': a bakery signed up on toppersdesigner.ie; orders go to the Toppers Designer server
+var LIVE = !!(B.basket && B.basket.mode === 'live' && B.basket.orderUrl);
 if (params.get('embed') === '1' && !B.showHeader) document.body.classList.add('embed');
 if (B.googleFonts && B.googleFonts.length){
   var gf = document.createElement('link'); gf.rel = 'stylesheet';
@@ -1330,7 +1335,7 @@ $('addBtn').onclick = async function(){
       if (json.data && json.data.price != null) item.price = +json.data.price;
       if (json.data && json.data.cart_count != null) S.shopCount = json.data.cart_count;
     }
-    if (!SHOP){ item.printImg = previewJpeg(1200); item.photoFile = d.img ? d.imgFile : null; }
+    if (!SHOP){ item.printImg = previewJpeg(1200); item.photoFile = d.img ? d.imgFile : null; }   // live mode sends these with the order too
     BASKET.push(item);
     $('cNotes').value = ''; $('cRights').checked = false;
     S.design = freshDesign(); syncPhotoTool(); syncBg(); setLayer('photo');
@@ -1393,7 +1398,8 @@ $('newBtn').onclick = function(){ $('addedMsg').hidden = true; go(0); };
 
 // ---------- demo checkout, confirmation and bakery view (demo mode only) ----------
 var ORDERS = [], nextOrder = 1001, bvFilter = 'all';
-if (!SHOP){ $('bvOpen').hidden = false; $('bvOpen').textContent = 'Staff view'; }
+if (!SHOP && !LIVE){ $('bvOpen').hidden = false; $('bvOpen').textContent = 'Staff view'; }
+if (LIVE){ $('coPhoneF').hidden = false; $('okBakery').hidden = true; $('okNote').hidden = true; }
 $('bvOpen').onclick = function(){ showBakery(); };
 function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function openCheckout(){
@@ -1411,7 +1417,7 @@ function openCheckout(){
     (same ? '<div class="sr"><span>' + (isDel(picked[0]) ? 'Delivery' : 'Collect from') + '</span><span>' + esc(isDel(picked[0]) ? 'To your door' : fulfil(picked[0])) + '</span></div>' : '') +
     '<div class="sr tot"><span>Total</span><span>' + money(total) + '</span></div>';
   $('coErr').textContent = ''; $('coEmailF').classList.remove('err');
-  $('coPay').textContent = B.delivery ? 'Pay online (card)' : 'Pay on collection';
+  $('coPay').textContent = LIVE ? (B.delivery ? 'Pay on collection or delivery' : 'Pay on collection') : (B.delivery ? 'Pay online (card)' : 'Pay on collection');
   syncAddr();
   go(4);
 }
@@ -1422,6 +1428,7 @@ $('coEmail').oninput = function(){ $('coEmailF').classList.remove('err'); $('coE
 $('coPlace').onclick = function(){
   var email = $('coEmail').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('coEmailF').classList.add('err'); $('coErr').textContent = 'Please enter your email address.'; return; }
+  if (LIVE) return placeLive(email);
   var o = { no: nextOrder++, email: email, name: $('coName').value.trim(), shop: $('coShop').value, date: $('coDate').value, addr: isDel($('coShop').value) ? $('coAddr').value.trim() : '',
             placed: new Date(), items: BASKET.splice(0, BASKET.length) };
   o.items.forEach(function(it){ it.printed = null; });
@@ -1433,6 +1440,35 @@ $('coPlace').onclick = function(){
   $('okNote').innerHTML = '<b>Demo:</b> on ' + esc(B.name) + '\'s real website this is their own checkout and confirmation email. The order, with each topper\'s print-ready file, goes straight to the bakery.';
   go(5);
 };
+// live bakery: send the order, with each topper's print file, to the Toppers Designer server
+async function placeLive(email){
+  var btn = $('coPlace'); btn.disabled = true; $('coErr').textContent = ''; $('busy').classList.add('show');
+  try {
+    var shop = $('coShop').value, items = BASKET.slice();
+    var fd = new FormData();
+    fd.append('order', JSON.stringify({ email: email, name: $('coName').value.trim(), phone: $('coPhone').value.trim(), shop: shop, date: $('coDate').value,
+      addr: isDel(shop) ? $('coAddr').value.trim() : '',
+      items: items.map(function(it){ return { ref: it.ref, cake: it.cake, topper: it.topper, sheets: it.sheets, topText: it.topText, bottomText: it.bottomText, notes: it.notes, price: it.price, shop: it.shop, photo: it.photo }; }) }));
+    items.forEach(function(it, i){
+      fd.append('pdf_' + i, it.pdf, it.ref + '.pdf');
+      fd.append('thumb_' + i, dataUrlToBlob(it.thumb), it.ref + '.jpg');
+      if (it.printImg) fd.append('print_' + i, dataUrlToBlob(it.printImg), it.ref + '-print.jpg');
+      if (it.photoFile) fd.append('photo_' + i, it.photoFile, it.photoFile.name || (it.ref + '-photo.jpg'));
+    });
+    var res = await fetch(TD_API + B.basket.orderUrl, { method:'POST', body: fd });
+    var j = null; try { j = await res.json(); } catch (e){}
+    if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || 'Order failed');
+    BASKET.splice(0, BASKET.length); updateCount();
+    $('okTitle').textContent = 'Thank you! Order #' + j.no;
+    var when = new Date($('coDate').value + 'T12:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
+    $('okText').textContent = isDel(shop) ? 'Delivered to your door on ' + when + '.' : 'Collect from ' + fulfil(shop) + ' on ' + when + '. Pay when you collect.';
+    $('okList').innerHTML = items.map(function(it){ return '<div class="bitem"><img src="' + it.thumb + '" alt="Your topper"><div class="bi"><b>Topper for ' + esc(it.cake) + '</b>' + esc(it.topper) + '<br>Ref ' + esc(it.ref) + '</div><div class="bp">' + money(it.price) + '</div></div>'; }).join('');
+    go(5);
+  } catch (e){
+    console.error(e);
+    $('coErr').textContent = (e && e.message && e.message !== 'Order failed' && !/fetch/i.test(e.message) ? e.message : 'Sorry, your order didn\'t go through. Please try again') + (B.phone ? ' (or call us on ' + B.phone + ')' : '') + '.';
+  } finally { btn.disabled = false; $('busy').classList.remove('show'); }
+}
 $('okNew').onclick = function(){ go(0); };
 $('okBakery').onclick = function(){ showBakery(); };
 $('bvBack').onclick = function(){ go(BASKET.length ? 3 : 0); };
@@ -1606,6 +1642,27 @@ buildTypes(); syncPhotoTool(); syncBg(); setLayer('photo'); renderBasket();
 document.body.classList.add('on-cake', 'no-size'); render();
 ensureFonts().then(render);
 window.__designer = { S:S, B:B, sheetPlan:sheetPlan, topperDims:topperDims, buildPrintPdf:buildPrintPdf };
+if (LIVE && B.status && B.status !== 'active'){
+  $('steps').hidden = true;
+  document.querySelector('.wrap').innerHTML = '<section class="side" style="max-width:560px;margin:30px auto;text-align:center"><h2>Online topper orders are paused</h2><p>Please contact ' + esc(B.name) + (B.phone ? ' on ' + esc(B.phone) : '') + ' to order.</p></section>';
+}
+}
+
+// ---------- which bakery: built-in list, live preview from the signup page, or a signed-up bakery ----------
+var TD_API = window.TD_API_URL || '';   // address of the signup/orders server (set in /config.js)
+(function(){
+  var p = new URLSearchParams(location.search), id = p.get('bakery');
+  if (id === '_preview'){
+    try { window.CTD_CONFIG = JSON.parse(localStorage.getItem('td_preview')); } catch (e){}
+    window.addEventListener('storage', function(e){ if (e.key === 'td_preview') location.reload(); });
+    return __tdStart();
+  }
+  if (id && !BAKERIES[id] && TD_API && !window.CTD_CONFIG){
+    fetch(TD_API + '/api/bakery/' + encodeURIComponent(id)).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(c){ if (c) window.CTD_CONFIG = c; __tdStart(); }, function(){ __tdStart(); });
+    return;
+  }
+  __tdStart();
 })();
 </script>
 </body>
