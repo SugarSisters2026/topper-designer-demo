@@ -226,6 +226,37 @@ var BAKERIES = {
     prices: { round: { 10:6.00 }, rect: { '12x10':8.00 }, cupcake: { 12:8.40, 24:16.80 }, perSheet: 8.00 }
   },
 
+  // The Rolling Donut (therollingdonut.ie; WordPress + WooCommerce; bakery Unit 21 Muirfield Drive, Naas Road D12; 8 shops Dublin + Kildare).
+  // Already sells Personalised Large Sourdough box of 12 (€36) and Midi box of 20 (€56) with an edible icing logo/image the customer uploads.
+  // Disc sizes are our guess. Prices are their box prices (the topper is included).
+  rollingdonut: {
+    name: 'The Rolling Donut',
+    tagline: 'Sourdough donuts · Dublin',
+    logoUrl: 'logos/rollingdonut.png',
+    logoOnly: true,
+    website: 'https://therollingdonut.ie/donut-box/',
+    colors: { primary:'#161616', accent:'#ffd400', background:'#fffbe6', surface:'#ffffff', text:'#161616', muted:'#6b6658' },
+    googleFonts: ['Poppins'],
+    fonts:  { heading:"'Poppins',sans-serif", body:"'Lato',sans-serif" },
+    address: 'Unit 21, Muirfield Drive, Naas Road, Dublin 12',
+    phone: '087 405 0337',
+    words: { item:'donuts', Item:'Donuts', title:'Design your own donut toppers', step1:'Your donuts', size:'Which box?' },
+    intro: 'Your logo, photo or message, printed on edible icing by our bakers and placed on every donut in your box.',
+    delivery: 'Delivery anywhere in Co. Dublin',
+    shops: ['Collect from Bachelors Walk, Dublin 1', 'Collect from South King St, Dublin 2', 'Collect from O\'Connell St Upper, Dublin 1',
+            'Collect from O\'Connell St Lower kiosk, Dublin 1', 'Collect from Liffey Valley', 'Collect from Swords Pavilions', 'Collect from Kildare Village'],
+    hours: 'Order by 5pm for next-day delivery or collection',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 1, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round: [], square: [], rect: [],
+      donut:     { diameterIn: 2.5, quantities: [12, 24, 36], per: 12, name: 'Large sourdough donuts', box: 'Box of 12' },
+      donutmidi: { diameterIn: 1.75, quantities: [20, 40], per: 20, name: 'Midi sourdough donuts', box: 'Box of 20' },
+      cupcake: null, cookie: null
+    },
+    prices: { donut: { 12:36, 24:72, 36:108 }, donutmidi: { 20:56, 40:112 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
@@ -592,8 +623,11 @@ var TYPES = [
   { id:'square',  n:'Square cake' },
   { id:'rect',    n:'Rectangle cake' },
   { id:'cupcake', n:'Cupcakes' },
-  { id:'cookie',  n:'Cookies' }
+  { id:'cookie',  n:'Cookies' },
+  { id:'donut',   n:'Large donuts' },
+  { id:'donutmidi', n:'Midi donuts' }
 ];
+function isDonut(){ return S.type === 'donut' || S.type === 'donutmidi'; }
 
 // ---------- state ----------
 function freshDesign(){
@@ -608,13 +642,14 @@ function freshDesign(){
 var S = { step:0, type:null, size:null, qty:null, layer:'photo', design:freshDesign(), ref:null, pdfBlob:null };
 
 // ---------- geometry ----------
-function isMulti(){ return S.type === 'cupcake' || S.type === 'cookie'; }
+function isMulti(){ return S.type === 'cupcake' || S.type === 'cookie' || S.type === 'donut' || S.type === 'donutmidi'; }
 function cakeDims(){                 // the cake itself, inches
   if (!ready()) return null;
   if (S.type === 'round')  return { shape:'circle', w:S.size, h:S.size };
   if (S.type === 'square') return { shape:'rect', w:S.size, h:S.size };
   if (S.type === 'rect')   return { shape:'rect', w:S.size[0], h:S.size[1] };
   var d = B.products[S.type].diameterIn;
+  if (isDonut()) return { shape:'circle', w:d * 1.55, h:d * 1.55 };
   return { shape:'circle', w:d + 0.6, h:d + 0.6 };
 }
 function topperDims(){               // the printed topper, inches
@@ -662,6 +697,7 @@ function productLabel(){
   if (S.type === 'round')  return S.size + '" round cake';
   if (S.type === 'square') return S.size + '" square cake';
   if (S.type === 'rect')   return S.size[0] + '" × ' + S.size[1] + '" rectangle cake';
+  if (isDonut()){ var pd = B.products[S.type], nb = S.qty / (pd.per || S.qty); return (nb > 1 ? nb + ' boxes' : '1 box') + ' of ' + (pd.per || S.qty) + ' ' + (pd.name || 'donuts').toLowerCase(); }
   return S.qty + ' ' + (S.type === 'cupcake' ? 'cupcakes' : 'cookies');
 }
 function topperLabel(){
@@ -740,7 +776,8 @@ function render(){
   var box = cvs.parentElement.clientWidth - 32;
   var cssW = Math.max(200, Math.min(box, 560, window.innerWidth <= 820 ? Math.round(window.innerHeight * 0.42) : 560));
   var cake = cakeDims();
-  var ratio = cake ? cake.h / cake.w : 1;
+  var BOX = (cake && isDonut() && S.step === 2) ? boxLayout() : null;
+  var ratio = BOX ? BOX.ratio : (cake ? cake.h / cake.w : 1);
   var cssH = Math.round(cssW * ratio);
   var dpr = window.devicePixelRatio || 1;
   cvs.style.width = cssW + 'px'; cvs.style.height = cssH + 'px';
@@ -748,14 +785,18 @@ function render(){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   if (!cake){ PV = null; drawPlaceholder(cssW, cssH); return; }
+  if (BOX){ drawBox(ctx, cssW, cssH, BOX); return; }
 
   var ppi = (cssW * 0.94) / cake.w, cx = cssW/2, cy = cssH/2;
   // cake top (or cupcake top)
+  if (isDonut()) drawDonut(ctx, cx, cy, cake.w*ppi/2);
+  else {
   ctx.save();
   shapePath(ctx, cx, cy, cake.w*ppi, cake.h*ppi, cake.shape);
   ctx.fillStyle = isMulti() ? (S.type === 'cookie' ? '#e3b97c' : '#f4d9c4') : '#f6ecdc';
   ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 14; ctx.fill();
   ctx.restore();
+  }
   var t = topperDims();
   drawDesign(ctx, cx, cy, ppi, t, S.design);
   ctx.save(); shapePath(ctx, cx, cy, t.w*ppi, t.h*ppi, t.shape);
@@ -764,10 +805,53 @@ function render(){
 
   $('pvBadge').textContent = topperLabel();
   var plan = sheetPlan();
-  var note = isMulti()
+  var note = isDonut()
+    ? 'One design on every donut: ' + S.qty + ' printed discs on ' + plan.sheets + ' ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + '.'
+    : isMulti()
     ? 'One design, printed ' + S.qty + ' times on ' + plan.sheets + ' ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + '.'
     : 'Shown on your ' + productLabel() + '. Prints on ' + plan.sheets + ' ' + B.sheet + ' sheet' + (plan.sheets > 1 ? 's' : '') + (plan.sheets > 1 ? ', placed together on the cake.' : '.');
   $('pvNote').textContent = note;
+}
+// review step for donuts: the whole box, a topper on every donut
+function boxLayout(){
+  var n = B.products[S.type].per || 12;
+  var cols = n >= 20 ? 5 : 4, rows = Math.ceil(n / cols);
+  return { n:n, cols:cols, rows:rows, ratio:(rows + 0.5) / (cols + 0.5) };
+}
+function drawBox(c, w, h, L){
+  var pad = w * 0.04, cell = (w - 2*pad) / L.cols;
+  c.save();
+  c.fillStyle = '#d8b98c'; roundRect(c, 0, 0, w, h, 14); c.fill();               // kraft box
+  c.fillStyle = '#ffffff'; roundRect(c, pad*0.5, pad*0.5, w - pad, h - pad, 10); c.fill();  // paper lining
+  c.fillStyle = B.colors.accent; c.fillRect(pad*0.5, pad*0.5, w - pad, 6);
+  var oy = (h - L.rows*cell) / 2;
+  var cake = cakeDims(), t = topperDims(), ppi = (cell * 0.92) / cake.w;
+  for (var i = 0; i < L.n; i++){
+    var cx = pad + cell*(i % L.cols + 0.5), cy = oy + cell*(Math.floor(i / L.cols) + 0.5);
+    drawDonut(c, cx, cy, cake.w*ppi/2, ['#fbf3e4','#f4a6bd','#6b3e26','#fff1a8','#fbf3e4','#b8dcef'][i % 6]);
+    drawDesign(c, cx, cy, ppi, t, S.design);
+  }
+  c.restore();
+  PV = null;
+  $('pvBadge').textContent = (B.products[S.type].box || 'Your box') + ' · ' + S.qty + ' toppers';
+  $('pvNote').textContent = 'How your ' + productLabel() + ' will look' + (S.qty > L.n ? ' (each box the same).' : '.');
+}
+function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
+// a filled sourdough donut seen from above: golden dough, sugar-white band, icing on top
+function drawDonut(c, cx, cy, r, icing){
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 16; c.shadowOffsetY = 4;
+  var g = c.createRadialGradient(cx - r*0.25, cy - r*0.3, r*0.2, cx, cy, r);
+  g.addColorStop(0, '#e9b36a'); g.addColorStop(0.75, '#c8833d'); g.addColorStop(1, '#9a5a24');
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI*2); c.fillStyle = g; c.fill();
+  c.shadowColor = 'transparent';
+  // pale proving band round the middle
+  c.beginPath(); c.arc(cx, cy, r*0.93, 0, Math.PI*2); c.strokeStyle = 'rgba(255,236,200,.35)'; c.lineWidth = r*0.05; c.stroke();
+  // icing
+  var ir = r*0.8; c.beginPath();
+  for (var i = 0; i <= 48; i++){ var a = i/48*Math.PI*2, rr = ir*(1 + 0.018*Math.sin(a*7) + 0.012*Math.sin(a*3)); c.lineTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr); }
+  c.closePath(); c.fillStyle = icing || '#fbf3e4'; c.fill();
+  c.restore();
 }
 function drawPlaceholder(w, h){
   ctx.save();
@@ -883,7 +967,9 @@ function shapeIcon(id){
     square: '<rect x="6" y="6" width="32" height="32" rx="2" fill="none" stroke="'+c+'" stroke-width="3"/>',
     rect:   '<rect x="2" y="10" width="40" height="26" rx="2" fill="none" stroke="'+c+'" stroke-width="3"/>',
     cupcake:'<path d="M10 22h24l-4 16H14z" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="22" cy="17" r="9" fill="none" stroke="'+c+'" stroke-width="3"/>',
-    cookie: '<circle cx="22" cy="22" r="16" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="16" cy="18" r="2" fill="'+c+'"/><circle cx="26" cy="26" r="2" fill="'+c+'"/><circle cx="25" cy="15" r="2" fill="'+c+'"/>'
+    cookie: '<circle cx="22" cy="22" r="16" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="16" cy="18" r="2" fill="'+c+'"/><circle cx="26" cy="26" r="2" fill="'+c+'"/><circle cx="25" cy="15" r="2" fill="'+c+'"/>',
+    donut:  '<circle cx="22" cy="22" r="18" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="22" cy="22" r="10" fill="'+B.colors.accent+'" stroke="'+c+'" stroke-width="2"/>',
+    donutmidi: '<circle cx="22" cy="22" r="13" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="22" cy="22" r="7" fill="'+B.colors.accent+'" stroke="'+c+'" stroke-width="2"/>'
   };
   return '<svg width="44" height="44" viewBox="0 0 44 44">' + s[id] + '</svg>';
 }
@@ -894,7 +980,7 @@ function buildTypes(){
     if (!p || (Array.isArray(p) && !p.length)) return;
     var b = document.createElement('button');
     b.className = 'opt' + (S.type === ty.id ? ' s' : '');
-    b.innerHTML = shapeIcon(ty.id) + esc(ty.n);
+    b.innerHTML = shapeIcon(ty.id) + esc(p.name || ty.n);
     b.onclick = function(){ pickType(ty.id); };
     g.appendChild(b);
   });
@@ -915,8 +1001,8 @@ function buildSizes(){
   $('sizeWrap').hidden = false;
   var p = B.products[S.type];
   if (isMulti()){
-    $('sizeLbl').textContent = 'How many?';
-    p.quantities.forEach(function(q){ addChip(w, q + '', S.qty === q, function(){ S.qty = q; buildSizes(); updateCakeInfo(); render(); scrollIntoViewIfNeeded($('toDesign')); }); });
+    $('sizeLbl').textContent = (B.words && B.words.size) || 'How many?';
+    p.quantities.forEach(function(q){ addChip(w, p.per ? (q === p.per ? '1 box of ' + q : (q / p.per) + ' boxes (' + q + ')') : q + '', S.qty === q, function(){ S.qty = q; buildSizes(); updateCakeInfo(); render(); scrollIntoViewIfNeeded($('toDesign')); }); });
   } else {
     $('sizeLbl').textContent = 'Cake size';
     p.forEach(function(sz){
@@ -1062,7 +1148,15 @@ function syncBg(){ swatches($('bgCol'), S.design.bg, false, function(c){ S.desig
 // ---------- collection shop (bakeries with several outlets) ----------
 var SHOPS = (B.shops || []).filter(function(x){ return x && String(x).trim(); }).map(String);
 if (B.delivery) SHOPS.unshift(String(B.delivery));
-if (B.intro) $('introTxt').textContent = B.intro;         // bakeries that deliver: delivery is the first choice
+if (B.intro) $('introTxt').textContent = B.intro;
+if (B.words){
+  var W = B.words;
+  if (W.title) document.querySelector('#introTxt').previousElementSibling.textContent = W.title;
+  if (W.step1) document.querySelector('.st[data-step="0"]').innerHTML = '<b>1</b>' + esc(W.step1);
+  if (W.Item) document.querySelectorAll('[data-go="0"]').forEach(function(b){ b.textContent = '← ' + W.Item; });
+  if (W.item) $('cNotes').placeholder = 'e.g. please use our ' + (W.item === 'donuts' ? 'chocolate donuts' : W.item);
+  if (W.item){ document.querySelector('label[for=cShop]').textContent = 'Collect your ' + W.item + ' from'; $('pvNote').textContent = 'Choose your ' + W.item + ' to begin.'; }
+}         // bakeries that deliver: delivery is the first choice
 function isDel(x){ return !!(B.delivery && x === String(B.delivery)); }
 function fulfil(x){ return isDel(x) ? 'Delivery' : (B.delivery ? String(x).replace(/^Collect from /, '') : x); }
 if (B.delivery){
@@ -1078,7 +1172,7 @@ if (SHOPS.length > 1){
 }
 function fillSummary(){
   var d = S.design, rows = [
-    ['Cake', productLabel()],
+    [(B.words && B.words.Item) || 'Cake', productLabel()],
     ['Topper', topperLabel()],
     ['Photo', d.img ? 'Yes' : 'No'],
     ['Top text', d.texts[0].text || '—'],
