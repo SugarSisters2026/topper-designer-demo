@@ -257,6 +257,36 @@ var BAKERIES = {
     prices: { donut: { 12:36, 24:72, 36:108 }, donutmidi: { 20:56, 40:112 }, perSheet: 8.00 }
   },
 
+  // The Happy Family Bakery (Eastern European bakery, Unit 3 Weatherwell Ind. Est., Clondalkin D22; shop.thehappyfamilybakery.ie is Shopify).
+  // Cakes are 10"x8" (serves 7-8) and 10"x15" (serves 14-16) trays; they already offer a PhotoCake (photo uploaded with the order).
+  // Collection Tue-Sat from the bakery or a partner shop, 2 days ahead, no home delivery. Topper prices are demo add-on prices only.
+  happyfamily: {
+    name: 'The Happy Family Bakery',
+    tagline: 'Handmade cakes for your special moments',
+    logoUrl: 'logos/happyfamily.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://shop.thehappyfamilybakery.ie/',
+    colors: { primary:'#3b2416', accent:'#fcaf17', background:'#fff8ec', surface:'#ffffff', text:'#2e1d12', muted:'#7a6656' },
+    googleFonts: ['Nunito'],
+    fonts:  { heading:"'Nunito',sans-serif", body:"'Lato',sans-serif" },
+    address: 'Unit 3 Weatherwell Industrial Estate, Station Road, Dublin 22',
+    phone: '01 457 8630',
+    intro: 'Your own photo and message, printed on edible icing by our bakers and placed on your cake, sized to fit.',
+    shops: ['Collect from our bakery, Clondalkin D22', 'Collect from a partner shop near you'],
+    hours: 'Collection Tue–Sat · order at least 2 days ahead',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [],
+      square: [],
+      rect:   [[10, 8], [15, 10]],
+      cupcake: null,
+      cookie: null
+    },
+    prices: { rect: { '10x8':6.00, '15x10':8.00 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
