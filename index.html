@@ -104,6 +104,36 @@ var BAKERIES = {
     }
   },
 
+  // Patisserie Valerie (UK chain; Irish site patisserie-valerie.co.uk/en-ie): pitch demo, ?bakery=valerie
+  // Cakes go out by courier nationwide, plus one Irish shop (Dundrum), so checkout offers delivery or collection.
+  valerie: {
+    name: 'Patisserie Valerie',
+    tagline: 'Est. 1926 · Handcrafted celebration cakes',
+    logoUrl: 'logos/valerie.png',
+    logoOnly: true,
+    website: 'https://patisserie-valerie.co.uk/en-ie',
+    colors: { primary:'#1d1d1b', accent:'#c98a98', background:'#faf5f3', surface:'#ffffff', text:'#1d1d1b', muted:'#7a6e6c' },
+    googleFonts: ['Cormorant Garamond'],
+    fonts:  { heading:"'Cormorant Garamond',serif", body:"'Lato',sans-serif" },
+    address: 'Dundrum Town Centre, Dublin 16',
+    phone: '+353 1 233 9001',
+    intro: 'Printed on edible icing by our bakers and placed on your cake, sized to fit.',
+    delivery: 'Delivery to your door, anywhere in Ireland',   // offered first, before the shops
+    shops: ['Collect from Dundrum Town Centre'],
+    hours: 'Mon–Fri 8am–9pm, Sat 9am–7pm, Sun 10am–7pm',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    // Their birthday cakes come in 6" and 8" rounds. Photo prices are demo add-on prices only.
+    products: {
+      round:  [6, 8],
+      square: [],
+      rect:   [],
+      cupcake: null,
+      cookie: null
+    },
+    prices: { round: { 6:6.00, 8:8.00 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
@@ -285,7 +315,7 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
   <!-- STEP 1: CAKE -->
   <div class="pnl a" id="pn0">
     <h2 style="font-size:22px">Design your own cake topper</h2>
-    <p style="margin:4px 0 0;color:var(--mut);font-size:14px">Printed on edible paper in store, sized to fit your cake.</p>
+    <p id="introTxt" style="margin:4px 0 0;color:var(--mut);font-size:14px">Printed on edible paper in store, sized to fit your cake.</p>
     <div class="lbl">What are you decorating?</div>
     <div class="grid" id="typeGrid"></div>
     <div id="sizeWrap" hidden>
@@ -370,7 +400,8 @@ body.on-basket .wrap{grid-template-columns:minmax(0,620px);justify-content:cente
     <div class="fld"><label for="coName">Name (optional)</label><input id="coName" autocomplete="name"></div>
     <div class="fld" id="coShopF"><label for="coShop">Collect from</label><select id="coShop"></select></div>
     <div class="fld"><label for="coDate">Collection date</label><input id="coDate" type="date"></div>
-    <div class="sbox" style="margin-bottom:6px"><div class="sr"><span>Payment</span><span>Pay on collection</span></div></div>
+    <div class="fld" id="coAddrF" hidden><label for="coAddr">Delivery address and Eircode</label><input id="coAddr" autocomplete="street-address" placeholder="e.g. 12 Main Street, Dublin, D06 X2Y3"></div>
+    <div class="sbox" style="margin-bottom:6px"><div class="sr"><span>Payment</span><span id="coPay">Pay on collection</span></div></div>
     <div class="err-msg" id="coErr"></div>
     <div class="nav"><button class="btn sec" id="coBack">← Basket</button><button class="btn" id="coPlace">Place order</button></div>
   </div>
@@ -938,10 +969,19 @@ function syncBg(){ swatches($('bgCol'), S.design.bg, false, function(c){ S.desig
 // ---------- step 3: order ----------
 // ---------- collection shop (bakeries with several outlets) ----------
 var SHOPS = (B.shops || []).filter(function(x){ return x && String(x).trim(); }).map(String);
+if (B.delivery) SHOPS.unshift(String(B.delivery));
+if (B.intro) $('introTxt').textContent = B.intro;         // bakeries that deliver: delivery is the first choice
+function isDel(x){ return !!(B.delivery && x === String(B.delivery)); }
+function fulfil(x){ return isDel(x) ? 'Delivery' : (B.delivery ? String(x).replace(/^Collect from /, '') : x); }
+if (B.delivery){
+  document.querySelector('label[for=cShop]').textContent = 'Delivery or collection';
+  document.querySelector('label[for=coShop]').textContent = 'Delivery or collection';
+  document.querySelector('label[for=coDate]').textContent = 'Delivery or collection date';
+}
 function chosenShop(){ return SHOPS.length > 1 ? $('cShop').value : (SHOPS[0] || ''); }
 if (SHOPS.length > 1){
   $('shopF').hidden = false;
-  $('cShop').innerHTML = '<option value="">Choose a shop…</option>' + SHOPS.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('');
+  $('cShop').innerHTML = '<option value="">' + (B.delivery ? 'Choose delivery or collection…' : 'Choose a shop…') + '</option>' + SHOPS.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('');
   $('cShop').onchange = function(){ $('shopF').classList.remove('err'); if (this.value) orderErr(''); };
 }
 function fillSummary(){
@@ -981,7 +1021,7 @@ $('addBtn').onclick = async function(){
   var d = S.design;
   if (!d.img && !d.texts[0].text && !d.texts[1].text){ orderErr('Your topper is empty. Add a photo or some text first.'); return; }
   if (d.img && !$('cRights').checked){ orderErr('Please confirm you have permission to use your photo.'); return; }
-  if (SHOPS.length > 1 && !$('cShop').value){ orderErr('Please choose the shop you\'ll collect your cake from.'); $('shopF').classList.add('err'); return; }
+  if (SHOPS.length > 1 && !$('cShop').value){ orderErr(B.delivery ? 'Please choose delivery or collection.' : 'Please choose the shop you\'ll collect your cake from.'); $('shopF').classList.add('err'); return; }
   orderErr('');
   var btn = this; btn.disabled = true; $('busy').classList.add('show');
   try {
@@ -1043,7 +1083,7 @@ function renderBasket(){
   L.innerHTML = BASKET.map(function(it, i){
     var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
     return '<div class="bitem"><img src="' + it.thumb + '" alt="Topper preview"><div class="bi"><b>Edible topper for ' + esc(it.cake) + '</b>' +
-      esc(it.topper) + (it.photo ? ' · with photo' : '') + (txt ? '<br>' + txt : '') + (it.shop && SHOPS.length > 1 ? '<br>Collect from: ' + esc(it.shop) : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') +
+      esc(it.topper) + (it.photo ? ' · with photo' : '') + (txt ? '<br>' + txt : '') + (it.shop && SHOPS.length > 1 ? '<br>' + (isDel(it.shop) ? 'Delivery to your door' : 'Collect from: ' + esc(fulfil(it.shop))) : '') + (it.notes ? '<br>Note: ' + esc(it.notes) : '') +
       (SHOP ? '' : '<br><button class="lnk" data-dl="' + i + '">Print file</button><button class="lnk" data-rm="' + i + '">Remove</button>') + '</div>' +
       '<div class="bp">' + money(it.price) + '</div></div>';
   }).join('');
@@ -1091,22 +1131,27 @@ function openCheckout(){
   $('coDate').min = ymd(d); if (!$('coDate').value || $('coDate').value < $('coDate').min) $('coDate').value = ymd(d);
   var total = BASKET.reduce(function(a, it){ return a + it.price; }, 0);
   $('coSum').innerHTML = BASKET.map(function(it){ return '<div class="sr"><span>Topper for ' + esc(it.cake) + '</span><span>' + money(it.price) + '</span></div>'; }).join('') +
-    (same ? '<div class="sr"><span>Collect from</span><span>' + esc(picked[0]) + '</span></div>' : '') +
+    (same ? '<div class="sr"><span>' + (isDel(picked[0]) ? 'Delivery' : 'Collect from') + '</span><span>' + esc(isDel(picked[0]) ? 'To your door' : fulfil(picked[0])) + '</span></div>' : '') +
     '<div class="sr tot"><span>Total</span><span>' + money(total) + '</span></div>';
   $('coErr').textContent = ''; $('coEmailF').classList.remove('err');
+  $('coPay').textContent = B.delivery ? 'Pay online (card)' : 'Pay on collection';
+  syncAddr();
   go(4);
 }
 $('coBack').onclick = function(){ go(3); };
+function syncAddr(){ $('coAddrF').hidden = !isDel($('coShop').value); }
+$('coShop').onchange = syncAddr;
 $('coEmail').oninput = function(){ $('coEmailF').classList.remove('err'); $('coErr').textContent = ''; };
 $('coPlace').onclick = function(){
   var email = $('coEmail').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('coEmailF').classList.add('err'); $('coErr').textContent = 'Please enter your email address.'; return; }
-  var o = { no: nextOrder++, email: email, name: $('coName').value.trim(), shop: $('coShop').value, date: $('coDate').value,
+  var o = { no: nextOrder++, email: email, name: $('coName').value.trim(), shop: $('coShop').value, date: $('coDate').value, addr: isDel($('coShop').value) ? $('coAddr').value.trim() : '',
             placed: new Date(), items: BASKET.splice(0, BASKET.length) };
   o.items.forEach(function(it){ it.printed = null; });
   ORDERS.unshift(o); updateCount();
   $('okTitle').textContent = 'Thank you! Order #' + o.no;
-  $('okText').textContent = 'Collect from ' + o.shop + ' on ' + new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' }) + '. Pay when you collect.';
+  var when = new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
+  $('okText').textContent = isDel(o.shop) ? 'Delivered to your door on ' + when + '.' : 'Collect from ' + fulfil(o.shop) + ' on ' + when + '.' + (B.delivery ? '' : ' Pay when you collect.');
   $('okList').innerHTML = o.items.map(function(it){ return '<div class="bitem"><img src="' + it.thumb + '" alt="Your topper"><div class="bi"><b>Topper for ' + esc(it.cake) + '</b>' + esc(it.topper) + '<br>Ref ' + esc(it.ref) + '</div><div class="bp">' + money(it.price) + '</div></div>'; }).join('');
   $('okNote').innerHTML = '<b>Demo:</b> on ' + esc(B.name) + '\'s real website this is their own checkout and confirmation email. The order, with each topper\'s print-ready file, goes straight to the bakery.';
   go(5);
@@ -1124,7 +1169,7 @@ function renderBakery(){
     var items = o.items.map(function(it, ii){ return { it: it, ii: ii }; }).filter(function(x){ return bvFilter === 'all' || (bvFilter === 'done') === !!x.it.printed; });
     if (!items.length) return;
     html += '<div class="bvOrd"><div class="oh"><b>Order #' + o.no + '</b><span>' + o.placed.toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + '</span></div>' +
-      '<div style="font-size:13px">' + esc(o.name || 'Customer') + ' · ' + esc(o.email) + '<br>Collect: <b>' + esc(o.shop) + '</b>, ' + new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' }) + ' · Pay on collection</div>';
+      '<div style="font-size:13px">' + esc(o.name || 'Customer') + ' · ' + esc(o.email) + '<br>' + (isDel(o.shop) ? 'Deliver' : 'Collect') + ': <b>' + esc(isDel(o.shop) ? (o.addr || 'customer\'s address') : fulfil(o.shop)) + '</b>, ' + new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' }) + (B.delivery ? ' · Paid online' : ' · Pay on collection') + '</div>';
     items.forEach(function(x){
       var it = x.it, k = oi + '-' + x.ii;
       var txt = [it.topText, it.bottomText].filter(Boolean).map(function(t){ return '“' + esc(t) + '”'; }).join(' · ');
@@ -1201,7 +1246,7 @@ async function buildPrintPdf(ref){
       tx.fillStyle = '#ffffff'; tx.fillRect(0, 0, tc.width, tc.height);
       tx.drawImage(full, Math.round(ix*tw*DPI), Math.round(iy*th*DPI), tc.width, tc.height, 0, 0, tc.width, tc.height);
       var img = { w:tc.width, h:tc.height, bytes:await canvasToJpegBytes(tc) };
-      var label = ref + ' · ' + topperLabel() + (chosenShop() ? ' · collect: ' + chosenShop() : '') + (plan.sheets > 1 ? ' · piece ' + n + ' of ' + plan.sheets + ' (row ' + (iy+1) + ', column ' + (ix+1) + ')' : '') + ' · print at 100% / actual size';
+      var label = ref + ' · ' + topperLabel() + (chosenShop() ? (isDel(chosenShop()) ? ' · delivery' : ' · collect: ' + fulfil(chosenShop())) : '') + (plan.sheets > 1 ? ' · piece ' + n + ' of ' + plan.sheets + ' (row ' + (iy+1) + ', column ' + (ix+1) + ')' : '') + ' · print at 100% / actual size';
       pdf.addPage(pageW, pageH, [{ img:img, x:(pageW - tw)/2, y:(pageH - th)/2, w:tw, h:th }], label);
     }
   } else {
@@ -1214,7 +1259,7 @@ async function buildPrintPdf(ref){
       for (var r = 0; r < plan.rows && left > 0; r++) for (var c = 0; c < plan.cols && left > 0; c++, left--){
         items.push({ img:one, x:(pageW - gridW)/2 + c*(d+gap), y:(pageH - gridH)/2 + r*(d+gap), w:d, h:d });
       }
-      pdf.addPage(pageW, pageH, items, ref + ' · ' + topperLabel() + (chosenShop() ? ' · collect: ' + chosenShop() : '') + ' · sheet ' + (s+1) + ' of ' + plan.sheets + ' · print at 100% / actual size');
+      pdf.addPage(pageW, pageH, items, ref + ' · ' + topperLabel() + (chosenShop() ? (isDel(chosenShop()) ? ' · delivery' : ' · collect: ' + fulfil(chosenShop())) : '') + ' · sheet ' + (s+1) + ' of ' + plan.sheets + ' · print at 100% / actual size');
     }
   }
   return pdf.blob();
