@@ -195,6 +195,37 @@ var BAKERIES = {
     prices: { round: { 6:6.00, 9:8.00 }, perSheet: 8.00 }
   },
 
+  // KC Peaches (café + corporate caterer; kitchen at Trinity Enterprise Centre, Pearse St D2; cafés Nassau St, Dame St, St Stephen's Green).
+  // Catering orders go through Spoonfed (api.getspoonfed.com/1452/kc-peaches), not WooCommerce. Celebration cakes: round serves 16 (€45),
+  // rectangular serves 30 (€90), inscriptions from €5; cupcakes €3.30 with company logo +€0.70 each. Sizes in inches are our guess.
+  kcpeaches: {
+    name: 'KC Peaches',
+    tagline: 'Café & catering · Dublin',
+    logoUrl: 'logos/kcpeaches.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: 'https://www.kcpeachescatering.com/',
+    colors: { primary:'#243b33', accent:'#e8875a', background:'#fbf4ee', surface:'#ffffff', text:'#1f2a26', muted:'#6d756f' },
+    googleFonts: ['Montserrat'],
+    fonts:  { heading:"'Montserrat',sans-serif", body:"'Lato',sans-serif" },
+    address: 'Trinity Enterprise Centre, Pearse Street, Dublin 2',
+    phone: '01 677 0333',
+    intro: 'Your photo, logo or message, printed on edible icing by our pastry team and placed on your celebration cake or cupcakes.',
+    delivery: 'Delivery to your office, Dublin',
+    shops: ['Collect from Pearse Street kitchen, Dublin 2'],
+    hours: 'Mon–Fri 7am–2pm · order by 12 noon, two days ahead',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [10],
+      square: [],
+      rect:   [[12, 10]],
+      cupcake:{ diameterIn: 2, quantities: [12, 24] },
+      cookie: null
+    },
+    prices: { round: { 10:6.00 }, rect: { '12x10':8.00 }, cupcake: { 12:8.40, 24:16.80 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
