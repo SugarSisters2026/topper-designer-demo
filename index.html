@@ -348,6 +348,36 @@ var BAKERIES = {
     prices: { round: { 8:6.00, 10:7.00 }, square: { 10:7.00, 12:8.00 }, rect: { '14x10':8.00 }, cupcake: { 6:6.00, 12:10.00 }, perSheet: 8.00 }
   },
 
+  // Nally's SuperValu Celbridge (St Wolstan's SC, Dublin Rd) and Dunboyne (Nally Group: Steven & Michael Nally; also Trim).
+  // Existing Sugar Sisters customers: both bakeries print photo cakes (edible sheets / inks). Contact Arthur (Celbridge).
+  // Sizes and topper prices are our guess (not published).
+  nallys: {
+    name: "Nally's In-store Bakery",
+    tagline: "Nally's SuperValu Celbridge & Dunboyne",
+    logoUrl: 'logos/nallys.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: '',
+    colors: { primary:'#a3121a', accent:'#e0a100', background:'#fbf6f0', surface:'#ffffff', text:'#2a1d1a', muted:'#76655f' },
+    googleFonts: ['Playfair Display'],
+    fonts:  { heading:"'Playfair Display',serif", body:"'Lato',sans-serif" },
+    address: "St Wolstan's Shopping Centre, Dublin Road, Celbridge",
+    phone: '',
+    intro: 'Your own photo and message, printed on edible icing by our bakers and placed on your celebration cake, sized to fit.',
+    shops: ['Collect from Nally\'s SuperValu Celbridge', 'Collect from Nally\'s SuperValu Dunboyne'],
+    hours: 'Order at least 3 days ahead · collect from Celbridge or Dunboyne',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '€', leadTimeDays: 3, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [8, 10],
+      square: [10, 12],
+      rect:   [[14, 10]],
+      cupcake:{ diameterIn: 2, quantities: [6, 12] },
+      cookie: null
+    },
+    prices: { round: { 8:6.00, 10:7.00 }, square: { 10:7.00, 12:8.00 }, rect: { '14x10':8.00 }, cupcake: { 6:6.00, 12:10.00 }, perSheet: 8.00 }
+  },
+
   // A second, made-up bakery to show how rebranding works: ?bakery=demo
   demo: {
     name: 'The Little Cake Shop',
