@@ -77,6 +77,12 @@ textarea{min-height:60px;resize:vertical}
 .way:hover,.way:focus{border-color:var(--pri);outline:none}
 .way b{display:block;font-size:18px;margin-bottom:4px}.way span{display:block;color:var(--mut);font-size:14px;line-height:1.5}
 .way em{display:block;font-style:normal;font-weight:900;color:var(--pri);margin-top:8px}
+.why{border-top:1px solid var(--bd);margin-top:18px;padding-top:16px}
+.why h2{font-family:'Playfair Display',serif;font-size:19px;margin:0 0 6px}
+.why p{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.figs div{background:var(--bg);border-radius:12px;padding:12px;font-size:13px;color:var(--mut)}
+.figs b{display:block;font-size:30px;color:var(--pri);font-family:'Playfair Display',serif;line-height:1.1}
 .mobPrev{display:none}
 @media (max-width:820px){
   .wrap{display:block;height:auto}
@@ -101,10 +107,28 @@ textarea{min-height:60px;resize:vertical}
   <!-- 0. which way -->
   <section id="choose">
     <h1>Get your own cake topper designer</h1>
-    <p class="sub">Your customers design a photo topper sized to fit their cake, from their phone or computer. You get the order with a print-ready file and print it in store. See how it looks for customers on the right.</p>
+    <p class="sub">Your customers design a photo topper sized to fit their cake, from their phone or computer. You get the order with a print-ready file and print it in store. Try the live preview to see how it looks for your customers.</p>
     <button class="way" id="wSelf" type="button"><b>Set it up myself</b><span>Fill in your details, logo, colours, cakes and prices, and watch your page build as you go. Live in about 10 minutes.</span><em>€50 a month · cancel any time</em></button>
     <button class="way" id="wDfy" type="button"><b>Set it up for me</b><span>Fill in a short form and send us your logo. We build your page, matched to your website, and send it to you to check before you pay.</span><em>€250 one-off set-up, then €50 a month</em></button>
     <p class="sub" style="margin-top:14px">Already set up? <a href="/staff/">Staff login</a></p>
+
+    <div class="why">
+      <h2>It sells more cakes</h2>
+      <p>When we added this designer to our own shop, Sugar Sisters, last August:</p>
+      <div class="figs"><div><b>+70%</b>photo sheet sales</div><div><b>&minus;80%</b>staff time editing customers' photos</div></div>
+    </div>
+    <div class="why">
+      <h2>It pays for itself</h2>
+      <p>At about &euro;8 a topper, <b>7 toppers a month</b> covers the &euro;50. Every topper after that is extra takings, and your staff never touch a photo editor.</p>
+    </div>
+    <div class="why">
+      <h2>Who's behind it</h2>
+      <p>I'm Paul Coyle from Sugar Sisters. We've supplied edible photo printing, decorations and packaging to Irish bakeries since 2001, including SuperValu in-store bakeries. I built this because I kept seeing bakers lose hours fixing customers' photos at the counter, and dealing with complaints when a print didn't turn out as expected. Letting customers design their own topper fixed both in our own shop, so now every bakery can have it.</p>
+    </div>
+    <div class="why">
+      <h2>Help when you need it</h2>
+      <p>Call or WhatsApp me on <a href="tel:+353899838975">089 983 8975</a>. Help with setting up, answers for your staff, and every new feature and improvement are included in your &euro;50 a month.</p>
+    </div>
   </section>
 
   <!-- done for you: short form -->
