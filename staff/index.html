@@ -125,6 +125,7 @@ function start(){
     var b = '';
     if (me.status === 'active' && q.get('welcome')) b = '<div class="banner ok"><b>You\'re live!</b> Your topper designer is ready at the link below. Share it with your customers.</div>';
     else if (q.get('saved')) b = '<div class="banner ok">Your changes are saved. Your page updates for customers within a minute.</div>';
+    else if (me.status === 'pending' && me.setupFee) b = '<div class="banner warn"><b>Your page is ready for you to check.</b> Tap "My page" above to try it as a customer. When you\'re happy, pay to go live: €250 one-off set-up plus €50 a month. <button class="btn" id="payBtn" style="margin-left:8px">Pay and go live</button></div>';
     else if (me.status === 'pending') b = '<div class="banner warn">Your page isn\'t live yet because the card payment wasn\'t finished. <button class="btn" id="payBtn" style="margin-left:8px">Pay €50/month and go live</button></div>';
     else if (me.status === 'paused') b = '<div class="banner warn">Your page is paused because the subscription payment didn\'t go through. <button class="btn" id="payBtn" style="margin-left:8px">Update payment</button></div>';
     $('banner').innerHTML = b;

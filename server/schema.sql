@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS bakeries (
   stripe_sub TEXT,
   created_at TEXT NOT NULL,
   live_at TEXT,
-  checked_at TEXT
+  checked_at TEXT,
+  setup_fee INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,3 +23,10 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_slug ON orders (slug, id);
 CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS setup_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  data TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  slug TEXT
+);

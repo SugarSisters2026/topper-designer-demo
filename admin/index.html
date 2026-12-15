@@ -29,6 +29,9 @@ th{font-size:12px;text-transform:uppercase;color:#777}
   <div class="card" id="login"><input type="password" id="pw" placeholder="Admin password"> <button id="go">Open</button> <span class="err" id="err"></span></div>
   <div id="out" hidden>
     <div class="kpi" id="kpi"></div>
+    <h2>"Set it up for me" requests</h2>
+    <div class="card"><table><thead><tr><th>Received</th><th>Bakery</th><th>Contact</th><th>Status</th><th></th></tr></thead><tbody id="reqs"></tbody></table></div>
+    <h2>Bakeries</h2>
     <div class="card"><table><thead><tr><th>Bakery</th><th>Link</th><th>Email</th><th>Status</th><th>Signed up</th><th>Orders</th><th>Last order</th></tr></thead><tbody id="rows"></tbody></table></div>
     <p id="mode" style="color:#777;font-size:13px"></p>
   </div>
@@ -45,11 +48,16 @@ function load(pw){
     .then(function(j){
       sessionStorage.setItem('td_admin', pw); $('login').hidden = true; $('out').hidden = false;
       var act = j.bakeries.filter(function(b){ return b.status === 'active'; }).length;
-      $('kpi').innerHTML = '<div><b>' + act + '</b>live bakeries</div><div><b>€' + (act * 50) + '</b>a month</div><div><b>' + j.bakeries.reduce(function(a, b){ return a + b.orders; }, 0) + '</b>orders in total</div>';
+      $('kpi').innerHTML = '<div><b>' + act + '</b>live bakeries</div><div><b>€' + (act * 50) + '</b>a month</div><div><b>' + (j.requests || []).filter(function(r){ return r.status !== 'done'; }).length + '</b>set-ups to do</div><div><b>' + j.bakeries.reduce(function(a, b){ return a + b.orders; }, 0) + '</b>orders in total</div>';
       $('rows').innerHTML = j.bakeries.map(function(b){
         return '<tr><td><b>' + esc(b.name) + '</b></td><td><a href="/' + esc(b.slug) + '" target="_blank">/' + esc(b.slug) + '</a></td><td><a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></td>' +
           '<td><span class="st ' + esc(b.status) + '">' + esc(b.status) + '</span></td><td>' + d(b.created_at) + '</td><td>' + b.orders + '</td><td>' + d(b.last_order) + '</td></tr>';
       }).join('') || '<tr><td colspan="7">No bakeries yet.</td></tr>';
+      $('reqs').innerHTML = (j.requests || []).map(function(r){
+        return '<tr><td>' + d(r.created_at) + '</td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.contact) + '<br><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a><br>' + esc(r.phone) + '</td>' +
+          '<td><span class="st ' + (r.status === 'done' ? 'active' : 'paused') + '">' + (r.status === 'done' ? 'set up' : 'to do') + '</span>' + (r.slug ? '<br><a href="/' + esc(r.slug) + '" target="_blank">/' + esc(r.slug) + '</a>' : '') + '</td>' +
+          '<td>' + (r.status === 'done' ? '' : '<a href="/signup/?request=' + r.id + '"><button>Set up</button></a>') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5">No requests yet.</td></tr>';
       $('mode').textContent = j.stripe ? 'Card payments: on (Stripe).' : 'Card payments: OFF (test mode, bakeries go live without paying).';
     }).catch(function(e){ $('err').textContent = e.message; });
 }

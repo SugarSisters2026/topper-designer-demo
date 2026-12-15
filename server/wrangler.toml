@@ -8,6 +8,7 @@ workers_dev = true
 [vars]
 SITE = "https://toppersdesigner.ie"
 PRICE_CENTS = "5000"
+SETUP_FEE_CENTS = "25000"
 
 [[d1_databases]]
 binding = "DB"

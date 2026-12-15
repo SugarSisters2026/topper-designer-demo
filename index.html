@@ -1642,7 +1642,13 @@ buildTypes(); syncPhotoTool(); syncBg(); setLayer('photo'); renderBasket();
 document.body.classList.add('on-cake', 'no-size'); render();
 ensureFonts().then(render);
 window.__designer = { S:S, B:B, sheetPlan:sheetPlan, topperDims:topperDims, buildPrintPdf:buildPrintPdf };
-if (LIVE && B.status && B.status !== 'active'){
+if (LIVE && B.status === 'pending'){
+  var pv = document.createElement('div');
+  pv.style.cssText = 'background:#fff4e5;color:#8a4b00;text-align:center;padding:8px 14px;font-size:14px';
+  pv.textContent = 'Preview: this page starts taking orders once set-up is finished.';
+  document.body.insertBefore(pv, document.body.firstChild);
+}
+if (LIVE && B.status === 'paused'){
   $('steps').hidden = true;
   document.querySelector('.wrap').innerHTML = '<section class="side" style="max-width:560px;margin:30px auto;text-align:center"><h2>Online topper orders are paused</h2><p>Please contact ' + esc(B.name) + (B.phone ? ' on ' + esc(B.phone) : '') + ' to order.</p></section>';
 }

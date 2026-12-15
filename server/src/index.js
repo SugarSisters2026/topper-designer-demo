@@ -62,6 +62,9 @@ async function route(req, env, ctx) {
   if (req.method === 'POST' && p === '/api/billing') return billing(req, env);
   if (req.method === 'POST' && p === '/api/pay') return payAgain(req, env);
   if (req.method === 'GET' && p === '/api/admin') return admin(req, env);
+  if (req.method === 'POST' && p === '/api/setup-request') return setupRequest(req, env);
+  if (req.method === 'GET' && (r = m(/^\/api\/admin\/request\/(\d+)$/))) return adminRequest(req, env, +r[1]);
+  if (req.method === 'POST' && p === '/api/admin/create') return adminCreate(req, env);
   fail(404, 'Not found');
 }
 
@@ -161,7 +164,7 @@ function sanitiseConfig(c) {
 // ---------- public ----------
 async function publicConfig(env, slug, origin) {
   const b = await getBakery(env, slug);
-  if (!b || b.status === 'pending') return json({ error: 'not found' }, 404);
+  if (!b || (b.status === 'pending' && stalePending(b) && !b.setup_fee)) return json({ error: 'not found' }, 404);
   const c = JSON.parse(b.config);
   if (c.logoUrl && c.logoUrl.startsWith('data:')) c.logoUrl = origin + '/api/logo/' + slug + '?v=' + encodeURIComponent(b.checked_at || b.live_at || '');
   c.basket = { mode: 'live', orderUrl: '/api/order/' + slug };
@@ -202,7 +205,7 @@ async function signup(req, env) {
   const session = await checkoutSession(env, slug, email, null);
   return json({ checkoutUrl: session.url, token, slug });
 }
-async function checkoutSession(env, slug, email, customer) {
+async function checkoutSession(env, slug, email, customer, setupFee) {
   const f = {
     mode: 'subscription', client_reference_id: slug,
     'line_items[0][quantity]': '1',
@@ -215,6 +218,12 @@ async function checkoutSession(env, slug, email, customer) {
     cancel_url: env.SITE + '/staff/?cancelled=1'
   };
   if (customer) f.customer = customer; else f.customer_email = email;
+  if (setupFee) {   // done-for-you set-up: one-off fee on the first payment
+    f['line_items[1][quantity]'] = '1';
+    f['line_items[1][price_data][currency]'] = 'eur';
+    f['line_items[1][price_data][unit_amount]'] = String(env.SETUP_FEE_CENTS || 25000);
+    f['line_items[1][price_data][product_data][name]'] = 'Toppers Designer · set-up done for you (one-off)';
+  }
   return stripe(env, 'POST', '/v1/checkout/sessions', f);
 }
 async function stripe(env, method, path, form) {
@@ -296,7 +305,7 @@ async function login(req, env) {
 }
 async function me(req, env) {
   const b = await auth(req, env);
-  return json({ slug: b.slug, email: b.email, status: b.status, config: JSON.parse(b.config), paid: !!b.stripe_sub, stripe: !!env.STRIPE_SECRET_KEY });
+  return json({ slug: b.slug, email: b.email, status: b.status, config: JSON.parse(b.config), paid: !!b.stripe_sub, stripe: !!env.STRIPE_SECRET_KEY, setupFee: !!b.setup_fee });
 }
 async function saveConfig(req, env) {
   const b = await auth(req, env);
@@ -359,16 +368,57 @@ async function billing(req, env) {
 async function payAgain(req, env) {
   const b = await auth(req, env);
   if (!env.STRIPE_SECRET_KEY) fail(400, 'Card payments are not switched on yet.');
-  const s = await checkoutSession(env, b.slug, b.email, b.stripe_customer);
+  const s = await checkoutSession(env, b.slug, b.email, b.stripe_customer, !!b.setup_fee && !b.stripe_sub);
   return json({ url: s.url });
 }
 
 // ---------- admin (Paul) ----------
 async function admin(req, env) {
-  const pw = req.headers.get('X-Admin') || '';
-  if (!env.ADMIN_PASSWORD || pw !== env.ADMIN_PASSWORD) fail(401, 'Wrong password');
+  isAdmin(req, env);
   const { results } = await env.DB.prepare(`SELECT b.slug, b.email, b.status, b.created_at, b.live_at, b.stripe_customer, json_extract(b.config, '$.name') AS name,
       (SELECT COUNT(*) FROM orders o WHERE o.slug = b.slug) AS orders, (SELECT MAX(created_at) FROM orders o WHERE o.slug = b.slug) AS last_order
       FROM bakeries b ORDER BY b.created_at DESC`).all();
-  return json({ bakeries: results, stripe: !!env.STRIPE_SECRET_KEY });
+  const reqs = await env.DB.prepare("SELECT id, created_at, status, slug, json_extract(data, '$.name') AS name, json_extract(data, '$.contact') AS contact, json_extract(data, '$.email') AS email, json_extract(data, '$.phone') AS phone FROM setup_requests ORDER BY id DESC LIMIT 200").all();
+  return json({ bakeries: results, requests: reqs.results, stripe: !!env.STRIPE_SECRET_KEY });
+}
+function isAdmin(req, env) { const pw = req.headers.get('X-Admin') || ''; if (!env.ADMIN_PASSWORD || pw !== env.ADMIN_PASSWORD) fail(401, 'Wrong password'); }
+
+// ---------- done-for-you set-up ----------
+// A bakery fills in a short form; Paul sets the page up from it in the admin page.
+async function setupRequest(req, env) {
+  const d = await body(req);
+  const s = (v, n = 300) => String(v == null ? '' : v).slice(0, n);
+  const email = s(d.email, 120).trim();
+  if (!s(d.name).trim()) fail(400, 'Please enter your bakery name.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(400, 'Please enter a valid email.');
+  const logo = s(d.logo, 1200000);
+  if (logo && !/^data:image\/(png|jpeg|webp);base64,/.test(logo)) fail(400, 'Logo must be an image');
+  const data = { name: s(d.name, 80), contact: s(d.contact, 80), email, phone: s(d.phone, 40), website: s(d.website, 300), address: s(d.address),
+    colours: s(d.colours, 500), products: s(d.products, 3000), shops: s(d.shops, 2000), notes: s(d.notes, 3000), logo };
+  const r = await env.DB.prepare('INSERT INTO setup_requests (created_at, data) VALUES (?, ?) RETURNING id').bind(now(), JSON.stringify(data)).first();
+  return json({ ok: true, id: r.id });
+}
+async function adminRequest(req, env, id) {
+  isAdmin(req, env);
+  const r = await env.DB.prepare('SELECT * FROM setup_requests WHERE id = ?').bind(id).first();
+  if (!r) fail(404, 'Not found');
+  return json({ id: r.id, created_at: r.created_at, status: r.status, slug: r.slug, data: JSON.parse(r.data) });
+}
+// Paul creates the bakery's page; the bakery logs in, checks it and pays (set-up fee + first month) to go live.
+async function adminCreate(req, env) {
+  isAdmin(req, env);
+  const d = await body(req);
+  const slug = cleanSlug(d.slug);
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(400, 'Please enter a valid email.');
+  if (String(d.password || '').length < 8) fail(400, 'The password needs at least 8 characters.');
+  if (!await slugFree(env, slug)) fail(409, 'That link is taken. Please choose another.');
+  const config = sanitiseConfig(d.config);
+  const pw = await hashPw(String(d.password));
+  await env.DB.prepare(`INSERT INTO bakeries (slug, email, pw_hash, pw_salt, config, status, created_at, setup_fee) VALUES (?, ?, ?, ?, ?, 'pending', ?, 1)
+    ON CONFLICT(slug) DO UPDATE SET email = excluded.email, pw_hash = excluded.pw_hash, pw_salt = excluded.pw_salt, config = excluded.config, created_at = excluded.created_at, setup_fee = 1`)
+    .bind(slug, email, pw.hash, pw.salt, JSON.stringify(config), now()).run();
+  if (d.requestId) await env.DB.prepare("UPDATE setup_requests SET status = 'done', slug = ? WHERE id = ?").bind(slug, +d.requestId).run();
+  if (!env.STRIPE_SECRET_KEY) await env.DB.prepare("UPDATE bakeries SET status = 'active', live_at = ? WHERE slug = ?").bind(now(), slug).run();
+  return json({ ok: true, slug });
 }
