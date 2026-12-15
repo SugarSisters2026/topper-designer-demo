@@ -317,6 +317,37 @@ var BAKERIES = {
     prices: { round: { 8:6.50 }, square: { 12:12.00, 14:15.00 }, rect: { '10x9':13.00 }, perSheet: 13.00 }
   },
 
+  // Sainsbury's (UK supermarket): concept pitch demo for a bakery / Occasions buyer, ?bakery=sainsburys
+  // No photo cakes in store or online today. Occasions by Sainsbury's sells party food and birthday cakes online,
+  // 4+ days' notice, home delivery or Click & Collect. Sizes and topper prices are our guess. Made-up wordmark, not their logo.
+  sainsburys: {
+    name: "Sainsbury's",
+    tagline: 'Concept demo · personalised photo celebration cakes',
+    logoUrl: 'logos/sainsburys.png',
+    logoBox: '#ffffff',
+    logoOnly: true,
+    website: '',
+    colors: { primary:'#f06c00', accent:'#7f0442', background:'#fbf7f2', surface:'#ffffff', text:'#2b2b2b', muted:'#6f6a66' },
+    googleFonts: ['Nunito'],
+    fonts:  { heading:"'Nunito',sans-serif", body:"'Lato',sans-serif" },
+    address: 'Concept demo for Sainsbury\'s',
+    phone: '',
+    intro: 'Your own photo and message, printed on edible icing and placed on your celebration cake, sized to fit.',
+    delivery: 'Home delivery with your grocery order',
+    shops: ['Click & Collect: Nine Elms, London', 'Click & Collect: Islington, London', 'Click & Collect: Manchester Fort', 'Click & Collect: Edinburgh Craigleith'],
+    hours: 'Order at least 4 days ahead · delivery or Click & Collect',
+    basket: { mode: 'demo', addUrl: '', cartUrl: '' },
+    currency: '£', leadTimeDays: 4, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    products: {
+      round:  [8, 10],
+      square: [10, 12],
+      rect:   [[12, 8]],
+      cupcake:{ diameterIn: 2, quantities: [6, 12] },
+      cookie: null
+    },
+    prices: { round: { 8:5.00, 10:6.00 }, square: { 10:6.00, 12:7.00 }, rect: { '12x8':7.00 }, cupcake: { 6:5.00, 12:8.00 }, perSheet: 7.00 }
+  },
+
   // Pettitt's SuperValu (family group since 1946, MD Cormac Pettitt; 6 stores: St Aidan's Wexford, Enniscorthy, Gorey, Arklow, Athy, Bray).
   // Celebration cakes ordered online on pettitts.ordu.io (hosted ordering, 4 days' notice online), in store or by phone.
   // Scratch bakeries at St Aidan's, Gorey, Arklow and Bray. Sizes and topper prices are our guess (not published). Delivery EUR 5 within 15km.
@@ -1416,7 +1447,7 @@ $('ckBtn').onclick = function(){
   if (SHOP && B.basket.cartUrl){ openPage(B.basket.cartUrl); return; }
   if (!SHOP){ openCheckout(); return; }
   var n = $('ckNote'); n.hidden = false;
-  n.innerHTML = '<b>Demo:</b> on the live version, Checkout takes the customer to ' + esc(B.name) + '\'s own online basket with these toppers in it (alongside any cake they\'re ordering). ' +
+  n.innerHTML = '<b>Demo:</b> on the live version, Checkout takes the customer to ' + esc(B.name) + (/'s$/i.test(B.name) ? '' : '\'s') + ' own online basket with these toppers in it (alongside any cake they\'re ordering). ' +
     'They choose collection or delivery and pay there as normal, and the bakery gets each topper\'s print file with the order. Use “Print file” above to see exactly what the bakery would print.';
 };
 $('newBtn').onclick = function(){ $('addedMsg').hidden = true; go(0); };
@@ -1460,7 +1491,7 @@ $('coPlace').onclick = function(){
   var when = new Date(o.date + 'T12:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
   $('okText').textContent = isDel(o.shop) ? 'Delivered to your door on ' + when + '.' : 'Collect from ' + fulfil(o.shop) + ' on ' + when + '.' + (B.delivery ? '' : ' Pay when you collect.');
   $('okList').innerHTML = o.items.map(function(it){ return '<div class="bitem"><img src="' + it.thumb + '" alt="Your topper"><div class="bi"><b>Topper for ' + esc(it.cake) + '</b>' + esc(it.topper) + '<br>Ref ' + esc(it.ref) + '</div><div class="bp">' + money(it.price) + '</div></div>'; }).join('');
-  $('okNote').innerHTML = '<b>Demo:</b> on ' + esc(B.name) + '\'s real website this is their own checkout and confirmation email. The order, with each topper\'s print-ready file, goes straight to the bakery.';
+  $('okNote').innerHTML = '<b>Demo:</b> on ' + esc(B.name) + (/'s$/i.test(B.name) ? '' : '\'s') + ' real website this is their own checkout and confirmation email. The order, with each topper\'s print-ready file, goes straight to the bakery.';
   go(5);
 };
 $('okNew').onclick = function(){ go(0); };
