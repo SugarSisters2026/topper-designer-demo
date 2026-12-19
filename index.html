@@ -211,21 +211,23 @@ var BAKERIES = {
     fonts:  { heading:"'Playfair Display',serif", body:"'Montserrat',sans-serif" },
     address: '6 Bachelors Walk, Dublin 1',
     phone: '01 873 4279',
-    intro: 'Your logo, photo or message on every cupcake in a Bakehouse Cupcake Box, printed on edible icing by our bakers.',
+    intro: 'Your logo, photo or message on every cupcake in a Bakehouse Cupcake Box, or on a round or square celebration cake, printed on edible icing by our bakers.',
     delivery: 'Office delivery, Dublin 1, 2, 3, 4 & 8 (Mon–Fri)',
     shops: ['Collect from Bachelors Walk, Dublin 1', 'Collect from Bakehouse Express, CHQ Building, IFSC'],
     hours: 'Mon–Fri 7am–7pm · order two days ahead',
     basket: { mode: 'demo', addUrl: '', cartUrl: '' },
     currency: '€', leadTimeDays: 2, sheet: 'A4', edgeMarginIn: 0.5, largeCakes: 'centre', maxTopperIn: 7.5, cutGuides: true,
+    typeOrder: ['cupcake', 'round', 'square'],
     products: {
-      round:  [],
-      square: [],
+      round:  [8, 10],
+      square: [8, 10],
       rect:   [],
       cupcake:{ diameterIn: 1.75, quantities: [12, 24, 36], name: 'Bakehouse Cupcake Box (12) with your image' },
       cookie: null
     },
-    // their own price: "Bakehouse Cupcake Box (12) €50.00" on bakehousedublin.ie/office-catering (Dec 2026)
-    prices: { cupcake: { 12:50.00, 24:100.00, 36:150.00 }, perSheet: 50.00 }
+    // cupcakes: their own price, "Bakehouse Cupcake Box (12) €50.00" on bakehousedublin.ie/office-catering (Dec 2026).
+    // Cakes (Paul asked 2026-12-19 for 8"/10" round and square): not on their site, prices are our guess for a finished photo cake.
+    prices: { cupcake: { 12:50.00, 24:100.00, 36:150.00 }, round: { 8:40.00, 10:55.00 }, square: { 8:45.00, 10:60.00 }, perSheet: 50.00 }
   },
 
   // KC Peaches (café + corporate caterer; kitchen at Trinity Enterprise Centre, Pearse St D2; cafés Nassau St, Dame St, St Stephen's Green).
